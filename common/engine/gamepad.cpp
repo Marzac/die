@@ -20,6 +20,7 @@ Gamepad::Gamepad(int id) :
     id (id),
     leftX(0.0f), leftY(0.0f),
     rightX(0.0f), rightY(0.0f),
+    leftTrigger(0.0f), rightTrigger(0.0f),
     buttons(0), toggled(0), pressed(0), released(0),
     detected(false)
 {
@@ -33,6 +34,14 @@ float Gamepad::filterAxis(int16_t value)
     constexpr float scale = 1.0f / (32768.0f - threshold);
     if (value > threshold) return (value - threshold) * scale;
     if (value < -threshold) return (value + threshold) * scale;
+    return 0.0f;
+}
+
+float Gamepad::filterTrigger(uint8_t value)
+{
+    constexpr uint8_t threshold = 30;   // as XINPUT_GAMEPAD_TRIGGER_THRESHOLD
+    constexpr float scale = 1.0f / (255.0f - threshold);
+    if (value > threshold) return (value - threshold) * scale;
     return 0.0f;
 }
 
@@ -52,6 +61,8 @@ void Gamepad::update()
     leftY = filterAxis(state.Gamepad.sThumbLY);
     rightX = filterAxis(state.Gamepad.sThumbRX);
     rightY = filterAxis(state.Gamepad.sThumbRY);
+    leftTrigger = filterTrigger(state.Gamepad.bLeftTrigger);
+    rightTrigger = filterTrigger(state.Gamepad.bRightTrigger);
 
     toggled = buttons ^ state.Gamepad.wButtons;
     buttons = state.Gamepad.wButtons;
@@ -86,6 +97,10 @@ namespace {
     constexpr int rescanPeriod = 300;    // in frames, when a pad is missing
 
     constexpr uint16_t axisCodes[axesMax] = {ABS_X, ABS_Y, ABS_RX, ABS_RY};
+
+// Triggers: left / right on Z / RZ (xpad) or on brake / gas (bluetooth)
+    constexpr int triggersMax = 4;
+    constexpr uint16_t triggerCodes[triggersMax] = {ABS_Z, ABS_RZ, ABS_BRAKE, ABS_GAS};
     constexpr uint16_t buttonCodes[] = {
         BTN_SOUTH, BTN_EAST, BTN_WEST, BTN_NORTH,
         BTN_START, BTN_SELECT, BTN_THUMBL, BTN_THUMBR,
@@ -100,6 +115,9 @@ namespace {
         int32_t axesMin[axesMax] = {};
         float axesScale[axesMax] = {};
         int16_t axes[axesMax] = {};
+        int32_t triggersMin[triggersMax] = {};
+        float triggersScale[triggersMax] = {};
+        uint8_t triggers[2] = {};
         uint32_t buttons = 0;
     };
 
@@ -167,6 +185,12 @@ namespace {
         return (int16_t) std::clamp(v, -32768.0f, 32767.0f);
     }
 
+    uint8_t rescaleTrigger(const PadDevice & pad, int trigger, int32_t value)
+    {
+        float v = (value - pad.triggersMin[trigger]) * pad.triggersScale[trigger];
+        return (uint8_t) std::clamp(v, 0.0f, 255.0f);
+    }
+
 /*****************************************************************************/
     void initState(PadDevice & pad, int fd)
     {
@@ -181,6 +205,19 @@ namespace {
             pad.axesMin[a] = info.minimum;
             pad.axesScale[a] = 65535.0f / (info.maximum - info.minimum);
             pad.axes[a] = rescaleAxis(pad, a, info.value);
+        }
+
+    // Read the trigger ranges and positions
+        pad.triggers[0] = pad.triggers[1] = 0;
+        for (int t = 0; t < triggersMax; t++) {
+            pad.triggersMin[t] = 0;
+            pad.triggersScale[t] = 1.0f;
+            input_absinfo info = {};
+            if (ioctl(fd, EVIOCGABS(triggerCodes[t]), &info) < 0) continue;
+            if (info.maximum <= info.minimum) continue;
+            pad.triggersMin[t] = info.minimum;
+            pad.triggersScale[t] = 255.0f / (info.maximum - info.minimum);
+            if (info.value > info.minimum) pad.triggers[t & 1] = rescaleTrigger(pad, t, info.value);
         }
 
     // Read the button states
@@ -256,6 +293,8 @@ void Gamepad::update()
         leftY = -filterAxis(pad.axes[1]);
         rightX = filterAxis(pad.axes[2]);
         rightY = -filterAxis(pad.axes[3]);
+        leftTrigger = filterTrigger(pad.triggers[0]);
+        rightTrigger = filterTrigger(pad.triggers[1]);
     }
     detected = pad.fd >= 0;
     uint32_t lastButtons = buttons;
@@ -271,6 +310,7 @@ void Gamepad::update()
             detected = false;
             leftX = leftY = 0.0f;
             rightX = rightY = 0.0f;
+            leftTrigger = rightTrigger = 0.0f;
             buttons = 0;
             break;
         }
@@ -285,6 +325,10 @@ void Gamepad::update()
             case ABS_Y: leftY = -filterAxis(rescaleAxis(pad, 1, event.value)); break;
             case ABS_RX: rightX = filterAxis(rescaleAxis(pad, 2, event.value)); break;
             case ABS_RY: rightY = -filterAxis(rescaleAxis(pad, 3, event.value)); break;
+            case ABS_Z: leftTrigger = filterTrigger(rescaleTrigger(pad, 0, event.value)); break;
+            case ABS_RZ: rightTrigger = filterTrigger(rescaleTrigger(pad, 1, event.value)); break;
+            case ABS_BRAKE: leftTrigger = filterTrigger(rescaleTrigger(pad, 2, event.value)); break;
+            case ABS_GAS: rightTrigger = filterTrigger(rescaleTrigger(pad, 3, event.value)); break;
             case ABS_HAT0X:
                 mapHat(buttons, event.value, GAMEPAD_BUTTON_DPAD_LEFT, GAMEPAD_BUTTON_DPAD_RIGHT);
                 break;

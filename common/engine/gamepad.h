@@ -54,6 +54,8 @@ public:
     float leftY;
     float rightX;
     float rightY;
+    float leftTrigger;
+    float rightTrigger;
 
     uint32_t buttons;
     uint32_t toggled;
@@ -65,6 +67,9 @@ public:
 private:
     /// \brief Apply the dead-zone and normalise a raw thumb-stick axis
     float filterAxis(int16_t value);
+
+    /// \brief Apply the dead-zone and normalise a raw trigger value (0 .. 255)
+    float filterTrigger(uint8_t value);
 };
 
 extern Gamepad gamepads[GAMEPAD_DEVICES_MAX];
