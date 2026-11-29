@@ -83,7 +83,7 @@ QString Map::resolveRelativePath(const QString & subMapPath)
 }
 
 /*****************************************************************************/
-bool Map::save(const QString & filename, bool submap)
+bool Map::save(const QString & filename, uint16_t flags)
 {
     FILE * file = fopen(filename.toLocal8Bit().constData(), "wb");
     if (!file) return false;
@@ -188,7 +188,7 @@ bool Map::save(const QString & filename, bool submap)
             fprintf(file, "\tQ %02d, %04hu\n", j, p.nodes[j]);
     } fprintf(file, "\n");
 
-    if (!submap) {
+    if (flags & MAP_SAVE_ENVIRONMENT) {
 // ==== ENVIRONMENT ====
         fprintf(file, "# == ENVIRONMENT ==\n");
         fprintf(file, "# format: R ambientColor, ambientStrength, rayColor, rayStrength, hour, angle\n");
@@ -202,7 +202,9 @@ bool Map::save(const QString & filename, bool submap)
         fprintf(file, "# format: G glowmapReso, glowmapArea\n");
         fprintf(file, "G %d, %+4.4f\n", glowmap.reso, glowmap.area);
         fprintf(file, "\n");
+    }
 
+    if (flags & MAP_SAVE_STRIP) {
 // ==== TEXTURE STRIP ====
         fprintf(file, "# == TEXTURE STRIP ==\n");
         fprintf(file, "# format: T type, length, data\n");
@@ -463,6 +465,30 @@ bool Map::loadSubmaps()
     }
 
     return result;
+}
+
+/*****************************************************************************/
+int Map::submapAdd(uint16_t nodeID, const QString & filename, const char * name, float pan, float scale)
+{
+    if (nodeID >= nodes.count()) return -1;
+
+// Stored relative, as in a map file
+    QString absPath = resolveRelativePath(filename);
+    QString relPath = getRelativePath(absPath);
+    Map subMap;
+    if (!subMap.load(absPath)) return -1;
+
+    Submap m;
+    memset(&m, 0, sizeof(Submap));
+    m.nodeID = nodeID;
+    m.pan = pan;
+    m.scale = scale;
+    qstrncpy(m.name, name, sizeof(m.name));
+    qstrncpy(m.path, relPath.toUtf8().constData(), sizeof(m.path));
+
+    submaps.append(m);
+    maps.append(subMap);
+    return submaps.count() - 1;
 }
 
 bool Map::loadSounds()

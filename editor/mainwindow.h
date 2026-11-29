@@ -363,6 +363,7 @@ private slots:
     void on_actionSave_map_as_triggered();
     void on_actionSave_submap_triggered();
     void on_actionSave_submap_as_triggered();
+    void on_actionSubmap_strip_toggled(bool checked);
     void on_actionQuit_triggered();
 
     void on_actionTexturesImport_triggered();
