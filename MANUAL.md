@@ -85,7 +85,8 @@ Flags control its behaviour: autoplay on map load, triggering, toggling, looping
 ## Advanced objects
 
 Submaps, staircases, doors and lifts are all built on top of the same nodes and walls described above: they are generated as ordinary
-walls (and, for submaps, a whole nested scene) at render time, but the designer edits them through their own higher-level parameters.
+walls (and, for submaps, a whole nested scene) when the map is passed into a batch (see below), but the designer edits them through their
+own higher-level parameters.
 
 ### Submap
 
@@ -94,6 +95,10 @@ submap's origin, and carries a pan (a rotation around Y) and a scale, both appli
 light, sprite, and so on inside the nested map is positioned relative to that origin, then rotated and scaled as a block before being
 merged into the parent scene. This is the main tool for reusing a piece of geometry — a room, a prop, a whole building — at multiple
 places, sizes and orientations without duplicating it.
+
+Submaps can nest: a submap may hold submaps of its own, and each level adds its placement to its parent's, so a grandchild follows
+every origin, pan and scale above it. A submap file may carry its own texture strip, or leave it out (an option when saving a submap in
+Waller) and use its parent's strip instead.
 
 ### Staircase
 
@@ -118,6 +123,16 @@ along one axis (its travel), over a given time, shaped by an easing curve, with 
 0.0 .. 1.0 along the travel). Three surfaces can be textured independently: top, bottom, and sides. Flags describe how it behaves once
 triggered: haltable (it can be stopped mid-travel), continuous (it loops back and forth automatically) or return (it does a single round
 trip then stops), plus runtime flags tracking whether it is currently going, returning, or halted, and whether it is locked.
+
+## Batches
+
+The map geometry and its rendering objects are compiled into batches: self-contained lists of nodes, walls, lights and texture strips in
+world space, with doors, lifts, staircases and sprites already turned into walls. Each frame, the renderer is emptied and the batches are
+appended to it.
+
+The consumer can pick what goes in a batch with a content mask (walls, doors, lifts, staircases, sprites, still or animated lights), from a
+map's own objects or from its submaps. An editor can put everything in one batch; a game can split the scene by how often
+it changes, and share some batches with its collisions. Passing never changes a map: the animations advance in its update.
 
 ## Lighting
 

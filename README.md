@@ -88,7 +88,7 @@ Bob's your uncle!
 ## Documentation
 
 [`MANUAL.md`](MANUAL.md) describes how the renderer works: the basic objects (nodes, walls, sprites,
-lights, doors, lifts...), lighting, fog and post effects.
+lights, doors, lifts...), the batches that feed the renderer, lighting, fog and post effects.
 
 The Doxygen-generated API reference lives in [`docs/`](docs/index.html) and can be viewed online at
 [marzac.github.io/die](https://marzac.github.io/die/).
