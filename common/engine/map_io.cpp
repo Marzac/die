@@ -491,6 +491,13 @@ int Map::submapAdd(uint16_t nodeID, const QString & filename, const char * name,
     return submaps.count() - 1;
 }
 
+void Map::submapRemove(int index)
+{
+    if (index < 0 || index >= submaps.count()) return;
+    submaps.removeAt(index);
+    maps.removeAt(index);
+}
+
 bool Map::loadSounds()
 {
     bool result = true;

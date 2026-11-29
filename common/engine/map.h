@@ -94,6 +94,9 @@ public:
     */
     int submapAdd(uint16_t nodeID, const QString & filename, const char * name, float pan, float scale);
 
+    /// \brief Remove a submap, the following ones shift down by one index
+    void submapRemove(int index);
+
     /// \brief Push the map geometry and lights to the renderer
     void pass(const QVector3D & camPos);
 
