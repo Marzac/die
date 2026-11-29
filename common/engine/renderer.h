@@ -38,7 +38,7 @@ public:
 
 // Default frame settings
     static constexpr int DefaultFrameResoX = 960;           ///< in pixels
-    static constexpr int DefaultFrameResoY = 536;           ///< in pixels
+    static constexpr int DefaultFrameResoY = 540;           ///< in pixels
 
 // Default field of view
     static constexpr float DefaultFOVAngle = 80.0f;         ///< horizontal, in degrees
