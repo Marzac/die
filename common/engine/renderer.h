@@ -24,6 +24,8 @@
 
 #include <smmintrin.h>
 
+class Batch;
+
 /*****************************************************************************/
 class Renderer
 {
@@ -216,7 +218,13 @@ public:
     /// floor / ceiling change with a wall, so a single ray finds the planes around pos.
     Levels probeLevels(const QVector3D & pos, float pan);
 
-// Render state, fed by Map::pass and Env::pass
+    /// \brief Empty the scene, before appending the batches of the next frame
+    void batchesClear();
+    /// \brief Copy a batch into the scene
+    /// \return false when the pools cannot hold all of it (the walls and lights that fit are kept)
+    bool batchAppend(const Batch & batch);
+
+// Render state, fed by Env::pass
     uint32_t flags;             ///< active FLAGS bitmask
 
 // Field of view
@@ -249,7 +257,7 @@ public:
     float gammaKGreen;          ///< same, green
     float gammaKBlue;           ///< same, blue
 
-// Object pools
+// Object pools, filled by batchAppend()
     Node * nodes;               ///< node pool
     int nodesCount;             ///< used nodes
     int nodesAllocated;         ///< node pool size

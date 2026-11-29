@@ -115,6 +115,7 @@ void Map::update()
 {
     updateAllDoors();
     updateAllLifts();
+    updateAllLights();
 
 // Propagate to the submaps
     for (int i = 0; i < maps.count(); i++)
@@ -319,78 +320,98 @@ void Map::speakerApplyFlags(uint16_t sId)
 }
 
 /*****************************************************************************/
-void Map::pass(const QVector3D & camPos)
+void Map::pass(Batch & batch, const QVector3D & camPos, uint16_t contents)
 {
-    renderer.nodesCount = 0;
-    renderer.wallsCount = 0;
-    renderer.texturesCount = 0;
-    renderer.lightsCount = 0;
-
-    passAsSub(camPos, 0);
+    passOwn(batch, camPos, contents, 0);
 }
 
-void Map::passAsSub(const QVector3D & camPos, int parentTextureBase)
+void Map::passSubmaps(Batch & batch, const QVector3D & camPos, uint16_t contents)
 {
-// Register texture, or use the parent's
-    int textureBase = parentTextureBase;
-    if (!mipmaps.empty()) {
-        auto & et = renderer.textures[renderer.texturesCount++];
-        et = textureLayout;
+// The submaps without a strip of their own use this map's one
+    int texture = 0;
+    if ((contents & PASS_TEXTURED) && !mipmaps.empty()) {
+        Texture t = textureLayout;
+        t.pixels = mipmaps.data();
+        texture = batch.textureAdd(t);
+    }
+    passSubmapsTextured(batch, camPos, contents, texture);
+}
+
+void Map::pass(const QVector3D & camPos)
+{
+// One batch for everything, rebuilt every frame
+    static Batch batch;
+    batch.clear();
+    pass(batch, camPos, PASS_ALL);
+    passSubmaps(batch, camPos, PASS_ALL);
+    renderer.batchesClear();
+    renderer.batchAppend(batch);
+}
+
+/*****************************************************************************/
+int Map::passOwn(Batch & batch, const QVector3D & camPos, uint16_t contents, int parentTexture)
+{
+// This map's strip, or its parent's
+    int texture = parentTexture;
+    if ((contents & PASS_TEXTURED) && !mipmaps.empty()) {
+        Texture t = textureLayout;
     // Not cached: the buffer moves when the Map is copied
-        et.pixels = mipmaps.data();
-        textureBase = renderer.texturesCount - 1;
+        t.pixels = mipmaps.data();
+        texture = batch.textureAdd(t);
     }
 
-// Pass all renderable
-    int nodeBase = renderer.nodesCount;
-    passNodes();
-    passWalls(nodeBase, textureBase);
-    passLights(nodeBase);
-    passDoors(textureBase);
-    passLifts(textureBase);
-    passStaircases(textureBase);
-    passSprites(textureBase, camPos);
+    if (contents & PASS_WALLS) passWalls(batch, texture);
+    if (contents & PASS_LIGHTS) passLights(batch, contents);
+    if (contents & PASS_DOORS) passDoors(batch, texture);
+    if (contents & PASS_LIFTS) passLifts(batch, texture);
+    if (contents & PASS_STAIRCASES) passStaircases(batch, texture);
+    if (contents & PASS_SPRITES) passSprites(batch, texture, camPos);
+    return texture;
+}
 
-// Pass any submaps
-    for (int i = 0; i < maps.count(); i++) {
+void Map::passSubmapsTextured(Batch & batch, const QVector3D & camPos, uint16_t contents, int texture)
+{
+// World placement of each submap: its anchor, pan and scale, through this map's placement
+    for (int i = 0; i < maps.count() && i < submaps.count(); i++) {
+        const Submap & m = submaps[i];
+        if (m.nodeID >= nodes.count()) continue;
+
         Map & subMap = maps[i];
-        Submap & m = submaps[i];
-        subMap.origin = nodes[m.nodeID].pos;
-        subMap.pan = m.pan;
-        subMap.scale = m.scale;
-        subMap.passAsSub(camPos, textureBase);
+        subMap.origin = getAbsCoords(nodes[m.nodeID].pos);
+        subMap.pan = pan + m.pan;
+        subMap.scale = scale * m.scale;
+
+        int subTexture = subMap.passOwn(batch, camPos, contents, texture);
+        subMap.passSubmapsTextured(batch, camPos, contents, subTexture);
     }
 }
 
 /*****************************************************************************/
-inline QVector3D Map::getAbsCoords(const QVector3D & pos)
+QVector3D Map::getAbsCoords(const QVector3D & pos) const
 {
     return origin + rotateAroundY(pos * scale, pan);
 }
 
-/*****************************************************************************/
-void Map::passNodes()
+uint16_t Map::textureMaxId(const Batch & batch, int texture)
 {
-    for (int i = 0; i < nodes.count(); i++) {
-        Node & n = nodes[i];
-        if (renderer.nodesCount == renderer.nodesAllocated) break;
-        auto & en = renderer.nodes[renderer.nodesCount++];
-        en.pos = getAbsCoords(n.pos);
-        en.flags = n.flags;
-    }
+    if (texture < 0 || texture >= batch.textures.count()) return 0;
+    const Texture & t = batch.textures[texture];
+    return t.count ? (uint16_t)(t.count - 1) : 0;
 }
 
-void Map::passWalls(int nodeBase, int textureBase)
+/*****************************************************************************/
+void Map::passWalls(Batch & batch, int texture)
 {
     if (scale == 0.0f) return;
 
-    auto & et = renderer.textures[textureBase];
-    uint16_t maxId = et.count ? (uint16_t)(et.count - 1) : 0;
-    for (int i = 0; i < walls.count(); i++) {
-        Wall & w = walls[i];
-        if (renderer.wallsCount == renderer.wallsAllocated) break;
+// All the nodes: the walls index them directly
+    int nodeBase = batch.nodes.count();
+    for (const Node & n : nodes)
+        batch.nodeAdd(getAbsCoords(n.pos), n.flags);
 
-        auto & ew = renderer.walls[renderer.wallsCount++];
+    uint16_t maxId = textureMaxId(batch, texture);
+    for (const Wall & w : walls) {
+        Renderer::Wall ew{};
         ew.nodeID1 = w.nodeID1 + nodeBase;
         ew.nodeID2 = w.nodeID2 + nodeBase;
         ew.height = w.height * scale;
@@ -401,28 +422,23 @@ void Map::passWalls(int nodeBase, int textureBase)
         ew.ceilingBackDrop = w.ceilingBackDrop;
         ew.offset = -origin;
 
-        ew.textureID = textureBase;
+        ew.textureID = texture;
         memcpy(ew.surfaces, w.surfaces, sizeof(w.surfaces));
         for (int s = 0; s < WALL_SURFACES_COUNT; s++) {
-            uint16_t  id = w.surfaces[s].id;
-            ew.surfaces[s].id = qMin(id, maxId);
+            ew.surfaces[s].id = qMin(w.surfaces[s].id, maxId);
             ew.surfaces[s].scaleX *= 1.0f / scale;
             ew.surfaces[s].scaleY *= 1.0f / scale;
         }
 
         ew.flags = w.flags;
         if (w.selected) ew.flags |= WALL_FLAG_HIGHLIGHTED;
+        batch.walls.append(ew);
     }
 }
 
-void Map::passDoors(int textureBase)
+void Map::passDoors(Batch & batch, int texture)
 {
-    for (int i = 0; i < doors.count(); i++) {
-        Door & d = doors[i];
-
-        if (renderer.nodesCount + 4 >= renderer.nodesAllocated) break;
-        if (renderer.wallsCount + 4 >= renderer.wallsAllocated) break;
-
+    for (const Door & d : doors) {
         if (d.height <= 0.0f) continue;
         if (d.width  <= 0.0f) continue;
         if (d.thick  <= 0.0f) continue;
@@ -434,48 +450,40 @@ void Map::passDoors(int textureBase)
         QVector3D vl(cosf(a), 0.0f, -sinf(a));
         QVector3D vf(vl.z(), 0.0f, -vl.x());
 
-        Node & nref = nodes[d.nodeID];
+        const Node & nref = nodes[d.nodeID];
         QVector3D p0 = nref.pos - vf * d.thick + QVector3D(0.0f, GEO_EPSILON, 0.0f);
         QVector3D p1 = nref.pos + vf * d.thick + QVector3D(0.0f, GEO_EPSILON, 0.0f);
 
-        renderer.nodes[renderer.nodesCount + 0].pos = getAbsCoords(p0);
-        renderer.nodes[renderer.nodesCount + 1].pos = getAbsCoords(p1);
-        renderer.nodes[renderer.nodesCount + 2].pos = getAbsCoords(p1 + vl * d.width);
-        renderer.nodes[renderer.nodesCount + 3].pos = getAbsCoords(p0 + vl * d.width);
+        int nodeBase = batch.nodes.count();
+        batch.nodeAdd(getAbsCoords(p0), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(p1), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(p1 + vl * d.width), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(p0 + vl * d.width), NODE_FLAG_USED);
 
         for (int j = 0; j < 4; j++) {
-            auto & ew = renderer.walls[renderer.wallsCount + j];
-            ew.nodeID1 = renderer.nodesCount + j;
-            ew.nodeID2 = renderer.nodesCount + ((j + 1) & 3);
-            ew.height  = (d.height - 2.0f * GEO_EPSILON) * scale;
-            ew.slant = 0.0f;
-            ew.floorFrontDrop = ew.floorBackDrop = 0.0f;
-            ew.ceilingFrontDrop = ew.ceilingBackDrop = 0.0f;
+            Renderer::Wall ew{};
+            ew.nodeID1 = nodeBase + j;
+            ew.nodeID2 = nodeBase + ((j + 1) & 3);
+            ew.height = (d.height - 2.0f * GEO_EPSILON) * scale;
+            ew.offset = -origin;
 
-            ew.textureID = textureBase;
+            ew.textureID = texture;
             ew.surfaces[WALL_SURFACE_FRONT] = d.surfaces[DOOR_SURFACE_FRONT];
-            ew.surfaces[WALL_SURFACE_BACK]  = d.surfaces[DOOR_SURFACE_BACK];
+            ew.surfaces[WALL_SURFACE_BACK] = d.surfaces[DOOR_SURFACE_BACK];
             ew.flags = WALL_FLAG_BACKCULLED;
+            batch.walls.append(ew);
         }
-
-        renderer.nodesCount += 4;
-        renderer.wallsCount += 4;
     }
 }
 
-void Map::passLifts(int textureBase)
+void Map::passLifts(Batch & batch, int texture)
 {
-    for (int i = 0; i < lifts.count(); i++) {
-        Lift & l = lifts[i];
-
-        if (renderer.nodesCount + 4 >= renderer.nodesAllocated) break;
-        if (renderer.wallsCount + 4 >= renderer.wallsAllocated) break;
-
+    for (const Lift & l : lifts) {
         if (l.width  <= 0.0f) continue;
         if (l.length <= 0.0f) continue;
         if (l.thick  <= 0.0f) continue;
 
-        Node & nref = nodes[l.nodeID];
+        const Node & nref = nodes[l.nodeID];
         float hw = l.width  * 0.5f;
         float hl = l.length * 0.5f;
 
@@ -490,48 +498,39 @@ void Map::passLifts(int textureBase)
 
         QVector3D base = nref.pos + move;
         base += QVector3D(0.0f, GEO_EPSILON, 0.0f);
-        renderer.nodes[renderer.nodesCount + 0].pos = getAbsCoords(base + QVector3D(-hw, 0.0f, -hl));
-        renderer.nodes[renderer.nodesCount + 1].pos = getAbsCoords(base + QVector3D(+hw, 0.0f, -hl));
-        renderer.nodes[renderer.nodesCount + 2].pos = getAbsCoords(base + QVector3D(+hw, 0.0f, +hl));
-        renderer.nodes[renderer.nodesCount + 3].pos = getAbsCoords(base + QVector3D(-hw, 0.0f, +hl));
+        int nodeBase = batch.nodes.count();
+        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, -hl)), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, -hl)), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, +hl)), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, +hl)), NODE_FLAG_USED);
 
         for (int j = 0; j < 4; j++) {
-            auto & ew = renderer.walls[renderer.wallsCount + j];
-            ew.nodeID1 = renderer.nodesCount + j;
-            ew.nodeID2 = renderer.nodesCount + ((j + 1) & 3);
+            Renderer::Wall ew{};
+            ew.nodeID1 = nodeBase + j;
+            ew.nodeID2 = nodeBase + ((j + 1) & 3);
             ew.height = (l.thick - 2.0f * GEO_EPSILON) * scale;
-            ew.slant = 0.0f;
-            ew.floorFrontDrop = ew.floorBackDrop = 0.0f;
-            ew.ceilingFrontDrop = ew.ceilingBackDrop = 0.0f;
             ew.offset = -origin - move;
 
-            ew.textureID = textureBase;
+            ew.textureID = texture;
             ew.surfaces[WALL_SURFACE_FRONT] = l.surfaces[LIFT_SURFACE_SIDES];
             ew.surfaces[WALL_SURFACE_BACK] = l.surfaces[LIFT_SURFACE_SIDES];
             ew.surfaces[WALL_SURFACE_FLOOR] = l.surfaces[LIFT_SURFACE_BOTTOM];
             ew.surfaces[WALL_SURFACE_CEILING] = l.surfaces[LIFT_SURFACE_TOP];
 
             ew.flags = WALL_FLAG_FLOOR_BACK | WALL_FLAG_CEILING_BACK;
+            batch.walls.append(ew);
         }
-
-        renderer.nodesCount += 4;
-        renderer.wallsCount += 4;
     }
 }
 
-void Map::passSprites(int textureBase, const QVector3D & camPos)
+void Map::passSprites(Batch & batch, int texture, const QVector3D & camPos)
 {
     if (scale == 0.0f) return;
 
-    auto & et = renderer.textures[textureBase];
-    uint16_t maxId = et.count ? (uint16_t)(et.count - 1) : 0;
-    for (int i = 0; i < sprites.count(); i++) {
-        Sprite & s = sprites[i];
+    uint16_t maxId = textureMaxId(batch, texture);
+    for (const Sprite & s : sprites) {
         if (s.flags & SPRITE_FLAG_INVISIBLE) continue;
         if (s.width <= 0.0f || s.height <= 0.0f) continue;
-
-        if (renderer.nodesCount + 2 >= renderer.nodesAllocated) break;
-        if (renderer.wallsCount + 1 >= renderer.wallsAllocated) break;
 
         QVector3D absCenter = getAbsCoords(nodes[s.nodeID].pos + QVector3D(0.0f, GEO_EPSILON, 0.0f));
 
@@ -541,23 +540,21 @@ void Map::passSprites(int textureBase, const QVector3D & camPos)
             float a = atan2f(-toCamera.x(), -toCamera.z());
             vl = QVector3D(cosf(a), 0.0f, -sinf(a));
         } else {
-            QVector3D vl_local(cosf(s.pan * D2R), 0.0f, -sinf(s.pan * D2R));
-            vl = rotateAroundY(vl_local, pan);
+            QVector3D vlLocal(cosf(s.pan * D2R), 0.0f, -sinf(s.pan * D2R));
+            vl = rotateAroundY(vlLocal, pan);
         }
 
         float hw = s.width * 0.5f * scale;
-        renderer.nodes[renderer.nodesCount + 0].pos = absCenter - vl * hw;
-        renderer.nodes[renderer.nodesCount + 1].pos = absCenter + vl * hw;
+        int nodeBase = batch.nodes.count();
+        batch.nodeAdd(absCenter - vl * hw, NODE_FLAG_USED);
+        batch.nodeAdd(absCenter + vl * hw, NODE_FLAG_USED);
 
-        auto & ew = renderer.walls[renderer.wallsCount];
-        ew.nodeID1 = renderer.nodesCount + 0;
-        ew.nodeID2 = renderer.nodesCount + 1;
+        Renderer::Wall ew{};
+        ew.nodeID1 = nodeBase + 0;
+        ew.nodeID2 = nodeBase + 1;
         ew.height = (s.height - 2.0f * GEO_EPSILON) * scale;
-        ew.slant = 0.0f;
-        ew.floorFrontDrop = ew.floorBackDrop = 0.0f;
-        ew.ceilingFrontDrop = ew.ceilingBackDrop = 0.0f;
         ew.offset = -origin;
-        ew.textureID = textureBase;
+        ew.textureID = texture;
 
         Surface surf = s.surface;
         surf.id = qMin(s.surface.id, maxId);
@@ -569,29 +566,16 @@ void Map::passSprites(int textureBase, const QVector3D & camPos)
         ew.flags = WALL_FLAG_FREE;
         if (s.flags & SPRITE_FLAG_BACKCULLED) ew.flags |= WALL_FLAG_BACKCULLED;
         if (!(s.flags & SPRITE_FLAG_SHADOWS)) ew.flags |= WALL_FLAG_NO_SHADOW;
-
-        renderer.nodesCount += 2;
-        renderer.wallsCount += 1;
+        batch.walls.append(ew);
     }
 }
 
-void Map::passStaircases(int textureBase)
+void Map::passStaircases(Batch & batch, int texture)
 {
-    for (int i = 0; i < staircases.count(); i++) {
-        Staircase & h = staircases[i];
+    for (const Staircase & h : staircases) {
         if (h.steps < 1) continue;
         if (h.height <= 2.0f * GEO_EPSILON || h.width <= 0.0f || h.length <= 0.0f) continue;
         float cmpHeight = h.height - 2.0f * GEO_EPSILON;
-
-        int noNodesFloor = (h.steps + 1) * 2;  // step boundary pairs, ground level
-        int noNodesFall = h.steps * 2;          // riser base pairs, one per step
-        int noWallsSide = h.steps * 2;          // left + right, one per step
-        int noWallsFall = h.steps;              // one riser wall per step
-        int noNodes = noNodesFloor + noNodesFall;
-        int noWalls = noWallsSide + noWallsFall + 1;  // +1 for back wall
-
-        if (renderer.nodesCount + noNodes >= renderer.nodesAllocated) continue;
-        if (renderer.wallsCount + noWalls >= renderer.wallsAllocated) continue;
 
         float a = h.pan * D2R;
         QVector3D vl(cosf(a), 0.0f, -sinf(a));
@@ -603,25 +587,21 @@ void Map::passStaircases(int textureBase)
         QVector3D stepFront = vf * stepLength;
 
     // Node is at the x/z center of the staircase footprint; staircase ascends in +vf
-        Node & nref = nodes[h.nodeID];
+        const Node & nref = nodes[h.nodeID];
         QVector3D base = nref.pos - 0.5f * vf * h.length + QVector3D(0.0f, GEO_EPSILON, 0.0f);
 
-        int floorBase = renderer.nodesCount;
-        int wallBase = renderer.wallsCount;
-
     // Floor nodes — ground level, evenly spaced from back (s=0) to front (s=h.steps)
+        int floorBase = batch.nodes.count();
         for (int s = 0; s <= h.steps; s++) {
             QVector3D p = base + (float)s * stepFront;
-            renderer.nodes[floorBase + s*2+0].pos = getAbsCoords(p - stepSide);
-            renderer.nodes[floorBase + s*2+1].pos = getAbsCoords(p + stepSide);
+            batch.nodeAdd(getAbsCoords(p - stepSide), NODE_FLAG_USED);
+            batch.nodeAdd(getAbsCoords(p + stepSide), NODE_FLAG_USED);
         }
-        renderer.nodesCount += noNodesFloor;
 
     // Side walls — left and right, increasing height per step
         for (int s = 0; s < h.steps; s++) {
-            auto & ewl = renderer.walls[wallBase + s*2+0];
-            auto & ewr = renderer.walls[wallBase + s*2+1];
-
+            Renderer::Wall ewl{};
+            Renderer::Wall ewr{};
             ewl.nodeID1 = floorBase + (s+0)*2 + 0;
             ewl.nodeID2 = floorBase + (s+1)*2 + 0;
             ewr.nodeID1 = floorBase + (s+1)*2 + 1;
@@ -630,62 +610,55 @@ void Map::passStaircases(int textureBase)
             float height = ((float)(s + 1) * stepHeight) * scale;
             ewl.height = height;
             ewr.height = height;
-            ewl.slant = ewr.slant = 0.0f;
-            ewl.floorFrontDrop = ewl.floorBackDrop = 0.0f;
-            ewl.ceilingFrontDrop = ewl.ceilingBackDrop = 0.0f;
-            ewr.floorFrontDrop = ewr.floorBackDrop = 0.0f;
-            ewr.ceilingFrontDrop = ewr.ceilingBackDrop = 0.0f;
+            ewl.offset = ewr.offset = -origin;
 
-            ewl.textureID = textureBase;
+            ewl.textureID = texture;
             ewl.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
             ewl.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
             ewl.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
             ewl.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
 
-            ewr.textureID = textureBase;
+            ewr.textureID = texture;
             ewr.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
             ewr.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
             ewr.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
             ewr.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
+
+            batch.walls.append(ewl);
+            batch.walls.append(ewr);
         }
-        renderer.wallsCount += noWallsSide;
 
     // Back wall — full height at the far end of the staircase
-        auto & ewBack  = renderer.walls[renderer.wallsCount];
+        Renderer::Wall ewBack{};
         ewBack.nodeID1 = floorBase + h.steps*2 + 0;
         ewBack.nodeID2 = floorBase + h.steps*2 + 1;
         ewBack.height = cmpHeight * scale;
-        ewBack.slant = 0.0f;
-        ewBack.floorFrontDrop = ewBack.floorBackDrop = 0.0f;
-        ewBack.ceilingFrontDrop = ewBack.ceilingBackDrop = 0.0f;
-        ewBack.textureID = textureBase;
+        ewBack.offset = -origin;
+        ewBack.textureID = texture;
         ewBack.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
         ewBack.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
         ewBack.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
         ewBack.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
-        renderer.wallsCount += 1;
+        batch.walls.append(ewBack);
 
     // Riser nodes — at the bottom of each riser, elevated s steps up
-        int fallBase = renderer.nodesCount;
+        int fallBase = batch.nodes.count();
         for (int s = 0; s < h.steps; s++) {
             QVector3D p = base + (float)s * stepFront
                         + QVector3D(0.0f, (float)s * stepHeight, 0.0f);
-            renderer.nodes[fallBase + s*2+0].pos = getAbsCoords(p - stepSide);
-            renderer.nodes[fallBase + s*2+1].pos = getAbsCoords(p + stepSide);
+            batch.nodeAdd(getAbsCoords(p - stepSide), NODE_FLAG_USED);
+            batch.nodeAdd(getAbsCoords(p + stepSide), NODE_FLAG_USED);
         }
-        renderer.nodesCount += noNodesFall;
 
     // Riser walls — step face on front, step tread on ceiling
         for (int s = 0; s < h.steps; s++) {
-            auto & ew  = renderer.walls[renderer.wallsCount + s];
+            Renderer::Wall ew{};
             ew.nodeID1 = fallBase + s*2 + 1;  // right (normal faces toward base)
             ew.nodeID2 = fallBase + s*2 + 0;  // left
-            ew.height  = stepHeight * scale;
-            ew.slant = 0.0f;
-            ew.floorFrontDrop = ew.floorBackDrop = 0.0f;
-            ew.ceilingFrontDrop = ew.ceilingBackDrop = 0.0f;
+            ew.height = stepHeight * scale;
+            ew.offset = -origin;
 
-            ew.textureID = textureBase;
+            ew.textureID = texture;
             ew.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_STEPFALL];
             ew.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
             ew.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
@@ -693,54 +666,65 @@ void Map::passStaircases(int textureBase)
             if (s == 0) riserFlags |= WALL_FLAG_FLOOR_BACK;
             else riserFlags |= WALL_FLAG_FLOOR_FRONT;
             ew.flags = riserFlags;
+            batch.walls.append(ew);
         }
-        renderer.wallsCount += noWallsFall;
     }
 }
 
 /*****************************************************************************/
-void Map::passLights(int nodeBase)
+void Map::passLights(Batch & batch, uint16_t contents)
 {
-    for (int i = 0; i < lights.count(); i++) {
-        if (renderer.lightsCount == renderer.lightsAllocated) return;
-        Light & l = lights[i];
+// Colors only: the animation runs in update()
+    for (const Light & l : lights) {
+        if (!(l.flags & LIGHT_FLAG_ENABLE)) continue;
+        bool still = (l.anim == LIGHT_ANIM_COLOR_A) || (l.anim == LIGHT_ANIM_COLOR_B);
+        if (still && !(contents & PASS_LIGHTS_STILL)) continue;
+        if (!still && !(contents & PASS_LIGHTS_ANIMATED)) continue;
+
+        uint32_t color = l.color;
+        if (l.anim == LIGHT_ANIM_COLOR_A) color = l.colorA;
+        if (l.anim == LIGHT_ANIM_COLOR_B) color = l.colorB;
+
+        const Node & n = nodes[l.nodeID];
+        Renderer::Light el{};
+        el.nodeID = batch.nodeAdd(getAbsCoords(n.pos), n.flags);
+        el.color = color;
+        el.strength = l.strength;
+        el.falloff = l.falloff;
+        el.still = still;
+        batch.lights.append(el);
+    }
+}
+
+void Map::updateAllLights()
+{
+    for (Light & l : lights) {
         if (!(l.flags & LIGHT_FLAG_ENABLE)) continue;
 
-        uint32_t color = l.colorA;
-        bool still = (l.anim == LIGHT_ANIM_COLOR_A) || (l.anim == LIGHT_ANIM_COLOR_B);
-
         switch (l.anim) {
-        case LIGHT_ANIM_COLOR_A:
-            color = l.colorA;
-            break;
-
-        case LIGHT_ANIM_COLOR_B:
-            color = l.colorB;
-            break;
-
         case LIGHT_ANIM_CYCLE: {
             l.phase = fmodf(l.phase + dt * l.speed * l.speed, 1.0f);
             float blend = 0.5f * (1.0f - cosf(2.0f * (float)M_PI * l.phase));
-            color = colorsLinearSSE4(l.colorA, l.colorB, (uint16_t)(blend * 256.0f));
+            l.color = colorsLinearSSE4(l.colorA, l.colorB, (uint16_t)(blend * 256.0f));
             break;
         }
 
         case LIGHT_ANIM_PULSE:
             l.phase = fmodf(l.phase + dt * l.speed * l.speed, 1.0f);
-            color = (l.phase < 0.5f) ? l.colorA : l.colorB;
+            l.color = (l.phase < 0.5f) ? l.colorA : l.colorB;
             break;
 
         case LIGHT_ANIM_FLASH: {
             l.phase = fmodf(l.phase + dt * l.speed * l.speed, 1.0f);
             float blend = easeInCubic(l.phase);
-            color = colorsLinearSSE4(l.colorA, l.colorB, (uint16_t)(blend * 256.0f));
+            l.color = colorsLinearSSE4(l.colorA, l.colorB, (uint16_t)(blend * 256.0f));
             break;
         }
 
         case LIGHT_ANIM_FLICKER:
             if (l.phase < 0.0f) {
                 l.phase += dt;
-                color = l.colorB;
+                l.color = l.colorB;
             } else {
                 float period = (l.speed > 0.0f) ? 1.0f / (l.speed * l.speed) : 1.0f;
                 l.phase += dt;
@@ -749,19 +733,12 @@ void Map::passLights(int nodeBase)
                     if ((rand() % 5) == 0)
                         l.phase = -5.0f * dt;
                 }
-                color = (l.phase < 0.0f) ? l.colorB : l.colorA;
+                l.color = (l.phase < 0.0f) ? l.colorB : l.colorA;
             }
             break;
 
         default: break;
         }
-
-        auto & el = renderer.lights[renderer.lightsCount++];
-        el.nodeID = l.nodeID + nodeBase;
-        el.color = color;
-        el.strength = l.strength;
-        el.falloff = l.falloff;
-        el.still = still;
     }
 }
 

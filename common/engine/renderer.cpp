@@ -10,6 +10,7 @@
 */
 
 #include "renderer.h"
+#include "batch.h"
 #include "colors.h"
 #include "env.h"
 #include "postfx.h"
@@ -271,6 +272,47 @@ void Renderer::clickRegister(int x, int y)
     clickY = y;
     clickRegistered = true;
     clickWallID = ClickNoWall;
+}
+
+/*****************************************************************************/
+void Renderer::batchesClear()
+{
+    nodesCount = 0;
+    wallsCount = 0;
+    texturesCount = 0;
+    lightsCount = 0;
+}
+
+bool Renderer::batchAppend(const Batch & batch)
+{
+// Nodes and textures are referenced by the walls and lights: all of them or nothing
+    if (nodesCount + batch.nodes.count() > nodesAllocated) return false;
+    if (texturesCount + batch.textures.count() > texturesAllocated) return false;
+
+    int nodeBase = nodesCount;
+    int textureBase = batch.textures.isEmpty() ? 0 : texturesCount;
+    memcpy(nodes + nodesCount, batch.nodes.constData(), batch.nodes.count() * sizeof(Node));
+    nodesCount += batch.nodes.count();
+    memcpy(textures + texturesCount, batch.textures.constData(), batch.textures.count() * sizeof(Texture));
+    texturesCount += batch.textures.count();
+
+    bool complete = true;
+    for (const Wall & bw : batch.walls) {
+        if (wallsCount == wallsAllocated) {complete = false; break;}
+        Wall & w = walls[wallsCount++];
+        w = bw;
+        w.nodeID1 += nodeBase;
+        w.nodeID2 += nodeBase;
+        w.textureID += textureBase;
+    }
+
+    for (const Light & bl : batch.lights) {
+        if (lightsCount == lightsAllocated) {complete = false; break;}
+        Light & l = lights[lightsCount++];
+        l = bl;
+        l.nodeID += nodeBase;
+    }
+    return complete;
 }
 
 /*****************************************************************************/
