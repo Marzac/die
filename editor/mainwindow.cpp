@@ -66,6 +66,10 @@ MainWindow::MainWindow(QWidget *parent)
     ui->labelCopyright->setOpenExternalLinks(true);
     ui->labelCopyright->setText(QString("Waller %1<br>%2 - %3").arg(BUILD_TAG, buildCommitLink(), BUILD_DATE));
 
+// Submap strip option, off by default
+    QSettings settings("Fred's Lab", "Waller");
+    ui->actionSubmap_strip->setChecked(settings.value("submapStrip", false).toBool());
+
     static const QStringList easingNames = {
         "Linear",
         "In Sine",     "Out Sine",     "In-Out Sine",
@@ -2763,6 +2767,12 @@ void MainWindow::on_actionSave_submap_as_triggered()
         submapFile = QFileInfo(file).absoluteFilePath();
 }
 
+void MainWindow::on_actionSubmap_strip_toggled(bool checked)
+{
+    QSettings settings("Fred's Lab", "Waller");
+    settings.setValue("submapStrip", checked);
+}
+
 QString MainWindow::askMapFile(const QString & caption, const QString & startFile)
 {
     QString path = startFile;
@@ -2777,7 +2787,11 @@ bool MainWindow::saveMap(const QString & file, bool submap)
     editor.rootMap.sun = editor.env.sun;
     editor.rootMap.fog = editor.env.fog;
     editor.rootMap.glowmap = editor.env.glowmap;
-    if (!editor.rootMap.save(file, submap)) {
+
+// Submaps: no environment, strip on demand
+    uint16_t flags = MAP_SAVE_ROOT;
+    if (submap) flags = ui->actionSubmap_strip->isChecked() ? MAP_SAVE_STRIP : 0;
+    if (!editor.rootMap.save(file, flags)) {
         QMessageBox::warning(this, "Save map", "Could not write the map file:\n" + QDir::toNativeSeparators(file));
         return false;
     }

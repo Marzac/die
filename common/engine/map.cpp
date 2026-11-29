@@ -326,13 +326,13 @@ void Map::pass(const QVector3D & camPos)
     renderer.texturesCount = 0;
     renderer.lightsCount = 0;
 
-    passAsSub(camPos);
+    passAsSub(camPos, 0);
 }
 
-void Map::passAsSub(const QVector3D & camPos)
+void Map::passAsSub(const QVector3D & camPos, int parentTextureBase)
 {
-// Register texture
-    int textureBase = 0;
+// Register texture, or use the parent's
+    int textureBase = parentTextureBase;
     if (!mipmaps.empty()) {
         auto & et = renderer.textures[renderer.texturesCount++];
         et = textureLayout;
@@ -358,7 +358,7 @@ void Map::passAsSub(const QVector3D & camPos)
         subMap.origin = nodes[m.nodeID].pos;
         subMap.pan = m.pan;
         subMap.scale = m.scale;
-        subMap.passAsSub(camPos);
+        subMap.passAsSub(camPos, textureBase);
     }
 }
 

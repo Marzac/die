@@ -27,6 +27,14 @@
 class QSpatialSound;
 
 /*****************************************************************************/
+/// \brief Optional sections of a saved map
+typedef enum : uint16_t {
+    MAP_SAVE_ENVIRONMENT = 0x0001, ///< sun, fog, glow map
+    MAP_SAVE_STRIP = 0x0002, ///< texture strip, else a submap uses its parent's
+    MAP_SAVE_ROOT = MAP_SAVE_ENVIRONMENT | MAP_SAVE_STRIP,
+} MAP_SAVE_FLAGS;
+
+/*****************************************************************************/
 /**
     \brief Snapshot of the persistent map data, used for the undo history
 */
@@ -63,10 +71,10 @@ public:
     /**
         \brief Save the map to a file
         \param filename path of the map file
-        \param submap skip the environment section (submaps do not carry one)
+        \param flags optional sections to write, see MAP_SAVE_FLAGS
         \return true on success, false when the file cannot be opened
     */
-    bool save(const QString & filename, bool submap);
+    bool save(const QString & filename, uint16_t flags);
 
     /**
         \brief Load the map, then its submaps, sounds and textures
@@ -74,6 +82,17 @@ public:
         \return true on success
     */
     bool load(const QString & filename);
+
+    /**
+        \brief Load a map file and nest it as a submap
+        \param nodeID node anchoring the submap
+        \param filename absolute, or relative to this map's file
+        \param name submap name, may be empty
+        \param pan rotation around Y, in degrees
+        \param scale applied to the whole submap
+        \return the submap index, -1 when the file cannot be loaded
+    */
+    int submapAdd(uint16_t nodeID, const QString & filename, const char * name, float pan, float scale);
 
     /// \brief Push the map geometry and lights to the renderer
     void pass(const QVector3D & camPos);
@@ -151,7 +170,7 @@ private:
     void clearObjects();
     void resetEnvironment();
 
-    void passAsSub(const QVector3D & camPos);
+    void passAsSub(const QVector3D & camPos, int parentTextureBase);
     void passNodes();
     void passWalls(int nodeBase, int textureBase);
     void passDoors(int textureBase);

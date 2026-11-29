@@ -5450,6 +5450,7 @@
     <addaction name="separator"/>
     <addaction name="actionSave_submap"/>
     <addaction name="actionSave_submap_as"/>
+    <addaction name="actionSubmap_strip"/>
     <addaction name="separator"/>
     <addaction name="actionQuit"/>
    </widget>
@@ -5572,6 +5573,14 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+M</string>
+   </property>
+  </action>
+  <action name="actionSubmap_strip">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Submap with texture strip</string>
    </property>
   </action>
   <action name="actionAbout">
