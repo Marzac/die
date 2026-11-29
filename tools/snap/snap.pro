@@ -17,6 +17,7 @@ SOURCES += \
     $$ENGINE/audio.cpp \
     $$ENGINE/map.cpp \
     $$ENGINE/map_io.cpp \
+    $$ENGINE/batch.cpp \
     $$ENGINE/striper.cpp \
     $$ENGINE/tags.cpp \
     $$ENGINE/env.cpp \

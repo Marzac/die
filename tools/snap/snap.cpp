@@ -41,9 +41,9 @@ static QImage shoot(const Viewpoint & vp, uint32_t flags)
 // Two frames: the first one rebuilds the glowmap
     Viewpoint v = vp;
     renderer.setFlags((Renderer::FLAGS) (flags | Renderer::FLAG_GLOWMAP_REBUILD));
-    env.pass(); map.pass(v.pos); renderer.render(v);
+    map.update(); env.pass(); map.pass(v.pos); renderer.render(v);
     renderer.setFlags((Renderer::FLAGS) flags);
-    env.pass(); map.pass(v.pos); renderer.render(v);
+    map.update(); env.pass(); map.pass(v.pos); renderer.render(v);
 
     QImage img = renderer.getImage()->copy().convertToFormat(QImage::Format_RGB32);
     for (int j = 0; j < img.height(); j++) {

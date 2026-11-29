@@ -13,6 +13,7 @@
 #define MAP_H
 
 #include "mapobjects_eq.h"
+#include "batch.h"
 #include "env.h"
 #include "primitives.h"
 
@@ -65,7 +66,7 @@ public:
     void init();
     void terminate();
 
-    /// \brief Animate the doors and the lifts
+    /// \brief Animate the doors, the lifts and the lights, submaps included
     void update();
 
     /**
@@ -97,7 +98,21 @@ public:
     /// \brief Remove a submap, the following ones shift down by one index
     void submapRemove(int index);
 
-    /// \brief Push the map geometry and lights to the renderer
+    /**
+        \brief Append this map's own objects to a batch, in world space (its submaps excluded)
+        \param batch filled by the call, never cleared
+        \param camPos for the sprites facing the camera
+        \param contents what to pass, see PASS_CONTENTS
+    */
+    void pass(Batch & batch, const QVector3D & camPos, uint16_t contents);
+
+    /**
+        \brief Append the objects of the submaps to a batch, all levels down, see pass()
+        \note sets each submap's origin, pan and scale to its world placement
+    */
+    void passSubmaps(Batch & batch, const QVector3D & camPos, uint16_t contents);
+
+    /// \brief Pass everything, submaps included, as the renderer's only batch
     void pass(const QVector3D & camPos);
 
     /// \brief Trigger the actionable objects (doors, lifts) close to a position
@@ -144,8 +159,9 @@ public:
 
     void setTextures(const QImage & strip);
 
+// World placement: identity for a root map, set by the parent's passSubmaps() for a submap
     QVector3D origin;
-    float pan;
+    float pan; ///< rotation around Y, in degrees
     float scale;
 
     QString path;
@@ -173,23 +189,25 @@ private:
     void clearObjects();
     void resetEnvironment();
 
-    void passAsSub(const QVector3D & camPos, int parentTextureBase);
-    void passNodes();
-    void passWalls(int nodeBase, int textureBase);
-    void passDoors(int textureBase);
-    void passLifts(int textureBase);
-    void passSprites(int textureBase, const QVector3D & camPos);
-    void passStaircases(int textureBase);
-    void passLights(int nodeBase);
+    int passOwn(Batch & batch, const QVector3D & camPos, uint16_t contents, int parentTexture);
+    void passSubmapsTextured(Batch & batch, const QVector3D & camPos, uint16_t contents, int texture);
+    void passWalls(Batch & batch, int texture);
+    void passDoors(Batch & batch, int texture);
+    void passLifts(Batch & batch, int texture);
+    void passSprites(Batch & batch, int texture, const QVector3D & camPos);
+    void passStaircases(Batch & batch, int texture);
+    void passLights(Batch & batch, uint16_t contents);
 
     void updateAllDoors();
     void updateAllLifts();
+    void updateAllLights();
 
     bool loadSubmaps();
     bool loadSounds();
 
 // Geometry & parsing utilities
-    QVector3D getAbsCoords(const QVector3D & pos);
+    QVector3D getAbsCoords(const QVector3D & pos) const;
+    static uint16_t textureMaxId(const Batch & batch, int texture);
     static QVector3D rotateAroundY(const QVector3D & v, float angle);
     static QVector2D rotateAroundY(const QVector2D & v, float angle);
     static void skipLine(FILE * file);
