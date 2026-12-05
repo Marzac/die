@@ -696,6 +696,9 @@ void Renderer::castStrips(Context & state)
         if (dist < fovDistanceNear) continue;
         if (dist > fovDistanceFar) continue;
 
+    // Strips full: the remaining walls are dropped
+        if (state.vStripsCount == StripsMax) break;
+
     // Wall heights at the hit
         Wall & w = walls[i];
         float rowsPerUnit = (state.lensFactor * state.projectionY) / dist;
@@ -1162,6 +1165,8 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
 /*****************************************************************************/
 void Renderer::vstripAdd(Context & state, const Strip & strip, int scanTop, int scanBot)
 {
+    if (state.vStripsClippedCount == StripsMax) return;
+
 // Clip the rows to [scanTop, scanBot), v follows linearly
     Strip newStrip = strip;
     if (newStrip.yBot > scanBot) {
