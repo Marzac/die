@@ -18,6 +18,7 @@
 
     constexpr float D2R = 3.14159265f / 180.0f;
     constexpr float R2D = 180.0f / 3.14159265f;
+    constexpr float MTU = 8.0f; ///< world units per meter
 
     typedef struct {
         QVector3D pos;

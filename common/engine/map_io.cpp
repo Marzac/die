@@ -422,7 +422,7 @@ bool Map::load(const QString & filename)
     result &= loadSounds();
 
     computeAllWalls();
-    updateAllDoors();
+    updateAllDoors(0.0f);
 
     return result;
 }
