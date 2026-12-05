@@ -120,13 +120,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae3a387c6842c05596b004e2735b8cbf5" id="r_ae3a387c6842c05596b004e2735b8cbf5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae3a387c6842c05596b004e2735b8cbf5">init</a> ()</td></tr>
 <tr class="memitem:a0d075513c51d43f6bd1c62554fe83e8c" id="r_a0d075513c51d43f6bd1c62554fe83e8c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0d075513c51d43f6bd1c62554fe83e8c">terminate</a> ()</td></tr>
 <tr class="memitem:ab12643cc3a8d5e48f566c1abb571e9bf" id="r_ab12643cc3a8d5e48f566c1abb571e9bf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab12643cc3a8d5e48f566c1abb571e9bf">update</a> ()</td></tr>
-<tr class="memdesc:ab12643cc3a8d5e48f566c1abb571e9bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Animate the doors and the lifts.  <br /></td></tr>
-<tr class="memitem:ac01aba770d027faf11ae251b668828c2" id="r_ac01aba770d027faf11ae251b668828c2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac01aba770d027faf11ae251b668828c2">save</a> (const QString &amp;filename, bool submap)</td></tr>
-<tr class="memdesc:ac01aba770d027faf11ae251b668828c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save the map to a file.  <br /></td></tr>
+<tr class="memdesc:ab12643cc3a8d5e48f566c1abb571e9bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Animate the doors, the lifts and the lights, submaps included.  <br /></td></tr>
+<tr class="memitem:a762486543670266be5e3bddefc92cdc4" id="r_a762486543670266be5e3bddefc92cdc4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a762486543670266be5e3bddefc92cdc4">save</a> (const QString &amp;filename, uint16_t flags)</td></tr>
+<tr class="memdesc:a762486543670266be5e3bddefc92cdc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save the map to a file.  <br /></td></tr>
 <tr class="memitem:a6235e2095db52bd289f802326be97b3a" id="r_a6235e2095db52bd289f802326be97b3a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6235e2095db52bd289f802326be97b3a">load</a> (const QString &amp;filename)</td></tr>
 <tr class="memdesc:a6235e2095db52bd289f802326be97b3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load the map, then its submaps, sounds and textures.  <br /></td></tr>
+<tr class="memitem:a17d04979195c384d8634b3b89629ce2f" id="r_a17d04979195c384d8634b3b89629ce2f"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a17d04979195c384d8634b3b89629ce2f">submapAdd</a> (uint16_t nodeID, const QString &amp;filename, const char *name, float pan, float scale)</td></tr>
+<tr class="memdesc:a17d04979195c384d8634b3b89629ce2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a map file and nest it as a submap.  <br /></td></tr>
+<tr class="memitem:ac3117ebd34801638d3cbbac712df475a" id="r_ac3117ebd34801638d3cbbac712df475a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac3117ebd34801638d3cbbac712df475a">submapRemove</a> (int index)</td></tr>
+<tr class="memdesc:ac3117ebd34801638d3cbbac712df475a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a submap, the following ones shift down by one index.  <br /></td></tr>
+<tr class="memitem:a7e9282094d47e88c2c1b5b8822d4cd4b" id="r_a7e9282094d47e88c2c1b5b8822d4cd4b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7e9282094d47e88c2c1b5b8822d4cd4b">pass</a> (<a class="el" href="class_batch.html">Batch</a> &amp;batch, const QVector3D &amp;camPos, uint16_t contents)</td></tr>
+<tr class="memdesc:a7e9282094d47e88c2c1b5b8822d4cd4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append this map's own objects to a batch, in world space (its submaps excluded).  <br /></td></tr>
+<tr class="memitem:a3ada58f4ca4edef1e57f2dd04399e69a" id="r_a3ada58f4ca4edef1e57f2dd04399e69a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3ada58f4ca4edef1e57f2dd04399e69a">passSubmaps</a> (<a class="el" href="class_batch.html">Batch</a> &amp;batch, const QVector3D &amp;camPos, uint16_t contents)</td></tr>
+<tr class="memdesc:a3ada58f4ca4edef1e57f2dd04399e69a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append the objects of the submaps to a batch, all levels down, see <a class="el" href="#a7e9282094d47e88c2c1b5b8822d4cd4b" title="Append this map&#39;s own objects to a batch, in world space (its submaps excluded).">pass()</a>.  <br /></td></tr>
 <tr class="memitem:a4578996169c212d2d6434ecbf42cbd2a" id="r_a4578996169c212d2d6434ecbf42cbd2a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4578996169c212d2d6434ecbf42cbd2a">pass</a> (const QVector3D &amp;camPos)</td></tr>
-<tr class="memdesc:a4578996169c212d2d6434ecbf42cbd2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Push the map geometry and lights to the renderer.  <br /></td></tr>
+<tr class="memdesc:a4578996169c212d2d6434ecbf42cbd2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass everything, submaps included, as the renderer's only batch.  <br /></td></tr>
 <tr class="memitem:aa5f2ce087caa1494797d85e7c537d86e" id="r_aa5f2ce087caa1494797d85e7c537d86e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa5f2ce087caa1494797d85e7c537d86e">performAction</a> (const QVector3D &amp;pos)</td></tr>
 <tr class="memdesc:aa5f2ce087caa1494797d85e7c537d86e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trigger the actionable objects (doors, lifts) close to a position.  <br /></td></tr>
 <tr class="memitem:ae5e066c2fb383cde3b1b7f31aec494ed" id="r_ae5e066c2fb383cde3b1b7f31aec494ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae5e066c2fb383cde3b1b7f31aec494ed">doorOpen</a> (uint16_t dId)</td></tr>
@@ -164,6 +172,7 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:afa581d773d75cd7b2aed617bab3a396c" id="r_afa581d773d75cd7b2aed617bab3a396c"><td class="memItemLeft">QVector3D&#160;</td><td class="memItemRight"><a class="el" href="#afa581d773d75cd7b2aed617bab3a396c">origin</a></td></tr>
 <tr class="memitem:a5b8b54727cdb874009969c0563168f4e" id="r_a5b8b54727cdb874009969c0563168f4e"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a5b8b54727cdb874009969c0563168f4e">pan</a></td></tr>
+<tr class="memdesc:a5b8b54727cdb874009969c0563168f4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">rotation around Y, in degrees  <br /></td></tr>
 <tr class="memitem:a5cb119053c45c1f74be2e33b558458f8" id="r_a5cb119053c45c1f74be2e33b558458f8"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a5cb119053c45c1f74be2e33b558458f8">scale</a></td></tr>
 <tr class="memitem:aadea1d59a3b4af4f01f7d7fef3148073" id="r_aadea1d59a3b4af4f01f7d7fef3148073"><td class="memItemLeft">QString&#160;</td><td class="memItemRight"><a class="el" href="#aadea1d59a3b4af4f01f7d7fef3148073">path</a></td></tr>
 <tr class="memitem:a3af301c42f694bf2a3e058d32957d2c5" id="r_a3af301c42f694bf2a3e058d32957d2c5"><td class="memItemLeft">QImage&#160;</td><td class="memItemRight"><a class="el" href="#a3af301c42f694bf2a3e058d32957d2c5">textures</a></td></tr>
@@ -180,7 +189,6 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a8473259de0ade2b8c9a32af0c24e829b" id="r_a8473259de0ade2b8c9a32af0c24e829b"><td class="memItemLeft">QList&lt; <a class="el" href="struct_door.html">Door</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8473259de0ade2b8c9a32af0c24e829b">doors</a></td></tr>
 <tr class="memitem:aac9c913715752de6f1654e07132987a1" id="r_aac9c913715752de6f1654e07132987a1"><td class="memItemLeft">QList&lt; <a class="el" href="struct_lift.html">Lift</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aac9c913715752de6f1654e07132987a1">lifts</a></td></tr>
 <tr class="memitem:a76125eeb0a3a37752a6436b9a3a88b28" id="r_a76125eeb0a3a37752a6436b9a3a88b28"><td class="memItemLeft">QList&lt; <a class="el" href="struct_sprite.html">Sprite</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a76125eeb0a3a37752a6436b9a3a88b28">sprites</a></td></tr>
-<tr class="memitem:a921ba2b1a6c72b72f50c78d40d80fcdd" id="r_a921ba2b1a6c72b72f50c78d40d80fcdd"><td class="memItemLeft">QList&lt; <a class="el" href="struct_staircase.html">Staircase</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a921ba2b1a6c72b72f50c78d40d80fcdd">staircases</a></td></tr>
 <tr class="memitem:a9761fef7ebefdbe6554fc21bd842f2b5" id="r_a9761fef7ebefdbe6554fc21bd842f2b5"><td class="memItemLeft">QList&lt; <a class="el" href="struct_light.html">Light</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9761fef7ebefdbe6554fc21bd842f2b5">lights</a></td></tr>
 <tr class="memitem:ae77c53532d22ea7133dab05d2cb4bae2" id="r_ae77c53532d22ea7133dab05d2cb4bae2"><td class="memItemLeft">QList&lt; <a class="el" href="struct_speaker.html">Speaker</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae77c53532d22ea7133dab05d2cb4bae2">speakers</a></td></tr>
 <tr class="memitem:a79cfb5282690a6676439c24b853ed588" id="r_a79cfb5282690a6676439c24b853ed588"><td class="memItemLeft">QList&lt; <a class="el" href="struct_path.html">Path</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a79cfb5282690a6676439c24b853ed588">paths</a></td></tr>
@@ -644,8 +652,44 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a7e9282094d47e88c2c1b5b8822d4cd4b" name="a7e9282094d47e88c2c1b5b8822d4cd4b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e9282094d47e88c2c1b5b8822d4cd4b">&#9670;&#160;</a></span>pass() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Map::pass </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_batch.html">Batch</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>batch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QVector3D &amp;</td>          <td class="paramname"><span class="paramname"><em>camPos</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>contents</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Append this map's own objects to a batch, in world space (its submaps excluded). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">batch</td><td>filled by the call, never cleared </td></tr>
+    <tr><td class="paramname">camPos</td><td>for the sprites facing the camera </td></tr>
+    <tr><td class="paramname">contents</td><td>what to pass, see <a class="el" href="batch_8h.html#a66044c1375a400ec40ec6165d6e75d26" title="Map contents to pass into a batch.">PASS_CONTENTS</a> </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a4578996169c212d2d6434ecbf42cbd2a" name="a4578996169c212d2d6434ecbf42cbd2a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4578996169c212d2d6434ecbf42cbd2a">&#9670;&#160;</a></span>pass()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4578996169c212d2d6434ecbf42cbd2a">&#9670;&#160;</a></span>pass() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -659,7 +703,36 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Push the map geometry and lights to the renderer. </p>
+<p>Pass everything, submaps included, as the renderer's only batch. </p>
+
+</div>
+</div>
+<a id="a3ada58f4ca4edef1e57f2dd04399e69a" name="a3ada58f4ca4edef1e57f2dd04399e69a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ada58f4ca4edef1e57f2dd04399e69a">&#9670;&#160;</a></span>passSubmaps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Map::passSubmaps </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_batch.html">Batch</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>batch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QVector3D &amp;</td>          <td class="paramname"><span class="paramname"><em>camPos</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>contents</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Append the objects of the submaps to a batch, all levels down, see <a class="el" href="#a7e9282094d47e88c2c1b5b8822d4cd4b" title="Append this map&#39;s own objects to a batch, in world space (its submaps excluded).">pass()</a>. </p>
+<dl class="section note"><dt>Note</dt><dd>sets each submap's origin, pan and scale to its world placement </dd></dl>
 
 </div>
 </div>
@@ -718,8 +791,8 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ac01aba770d027faf11ae251b668828c2" name="ac01aba770d027faf11ae251b668828c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac01aba770d027faf11ae251b668828c2">&#9670;&#160;</a></span>save()</h2>
+<a id="a762486543670266be5e3bddefc92cdc4" name="a762486543670266be5e3bddefc92cdc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a762486543670266be5e3bddefc92cdc4">&#9670;&#160;</a></span>save()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -732,7 +805,7 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>submap</em></span>&#160;)</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -741,7 +814,7 @@ Public Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>path of the map file </td></tr>
-    <tr><td class="paramname">submap</td><td>skip the environment section (submaps do not carry one) </td></tr>
+    <tr><td class="paramname">flags</td><td>optional sections to write, see <a class="el" href="map_8h.html#a99074d693fede03f1eb92fa00592a294" title="Optional sections of a saved map.">MAP_SAVE_FLAGS</a> </td></tr>
   </table>
   </dd>
 </dl>
@@ -783,6 +856,74 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a17d04979195c384d8634b3b89629ce2f" name="a17d04979195c384d8634b3b89629ce2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17d04979195c384d8634b3b89629ce2f">&#9670;&#160;</a></span>submapAdd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Map::submapAdd </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>nodeID</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const QString &amp;</td>          <td class="paramname"><span class="paramname"><em>filename</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>pan</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>scale</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Load a map file and nest it as a submap. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nodeID</td><td>node anchoring the submap </td></tr>
+    <tr><td class="paramname">filename</td><td>absolute, or relative to this map's file </td></tr>
+    <tr><td class="paramname">name</td><td>submap name, may be empty </td></tr>
+    <tr><td class="paramname">pan</td><td>rotation around Y, in degrees </td></tr>
+    <tr><td class="paramname">scale</td><td>applied to the whole submap </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the submap index, -1 when the file cannot be loaded </dd></dl>
+
+</div>
+</div>
+<a id="ac3117ebd34801638d3cbbac712df475a" name="ac3117ebd34801638d3cbbac712df475a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3117ebd34801638d3cbbac712df475a">&#9670;&#160;</a></span>submapRemove()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Map::submapRemove </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove a submap, the following ones shift down by one index. </p>
+
+</div>
+</div>
 <a id="a0d075513c51d43f6bd1c62554fe83e8c" name="a0d075513c51d43f6bd1c62554fe83e8c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0d075513c51d43f6bd1c62554fe83e8c">&#9670;&#160;</a></span>terminate()</h2>
 
@@ -815,7 +956,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Animate the doors and the lifts. </p>
+<p>Animate the doors, the lifts and the lights, submaps included. </p>
 
 </div>
 </div>
@@ -960,6 +1101,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>rotation around Y, in degrees </p>
+
 </div>
 </div>
 <a id="aadea1d59a3b4af4f01f7d7fef3148073" name="aadea1d59a3b4af4f01f7d7fef3148073"></a>
@@ -1040,20 +1183,6 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">QList&lt;<a class="el" href="struct_sprite.html">Sprite</a>&gt; Map::sprites</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a921ba2b1a6c72b72f50c78d40d80fcdd" name="a921ba2b1a6c72b72f50c78d40d80fcdd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a921ba2b1a6c72b72f50c78d40d80fcdd">&#9670;&#160;</a></span>staircases</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">QList&lt;<a class="el" href="struct_staircase.html">Staircase</a>&gt; Map::staircases</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -112,6 +112,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('map_8h.html','
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="mapobjects__eq_8h_source.html">mapobjects_eq.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="batch_8h_source.html">batch.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="env_8h_source.html">env.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="primitives_8h_source.html">primitives.h</a>&quot;</code><br />
 <code>#include &lt;QList&gt;</code><br />
@@ -129,10 +130,42 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Snapshot of the persistent map data, used for the undo history.  <a href="struct_map_state.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Map" id="r_Map"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="class_map.html">Map</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a99074d693fede03f1eb92fa00592a294" id="r_a99074d693fede03f1eb92fa00592a294"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a99074d693fede03f1eb92fa00592a294">MAP_SAVE_FLAGS</a> : uint16_t { <a class="el" href="#a99074d693fede03f1eb92fa00592a294a32aa0450cc6add19768bd0d369f03e04">MAP_SAVE_ENVIRONMENT</a> = 0x0001
+, <a class="el" href="#a99074d693fede03f1eb92fa00592a294af0e728009745c4a600951ca6ada46579">MAP_SAVE_STRIP</a> = 0x0002
+, <a class="el" href="#a99074d693fede03f1eb92fa00592a294ac6b02491d99704206611bdc72403c4dd">MAP_SAVE_ROOT</a> = MAP_SAVE_ENVIRONMENT | MAP_SAVE_STRIP
+ }</td></tr>
+<tr class="memdesc:a99074d693fede03f1eb92fa00592a294"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional sections of a saved map.  <a href="#a99074d693fede03f1eb92fa00592a294">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a8958de737697e764cf48c1aede2cacb5" id="r_a8958de737697e764cf48c1aede2cacb5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8958de737697e764cf48c1aede2cacb5">operator==</a> (const <a class="el" href="struct_map_state.html">MapState</a> &amp;a, const <a class="el" href="struct_map_state.html">MapState</a> &amp;b)</td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a99074d693fede03f1eb92fa00592a294" name="a99074d693fede03f1eb92fa00592a294"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99074d693fede03f1eb92fa00592a294">&#9670;&#160;</a></span>MAP_SAVE_FLAGS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#a99074d693fede03f1eb92fa00592a294">MAP_SAVE_FLAGS</a> : uint16_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optional sections of a saved map. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a99074d693fede03f1eb92fa00592a294a32aa0450cc6add19768bd0d369f03e04" name="a99074d693fede03f1eb92fa00592a294a32aa0450cc6add19768bd0d369f03e04"></a>MAP_SAVE_ENVIRONMENT&#160;</td><td class="fielddoc"><p>sun, fog, glow map </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a99074d693fede03f1eb92fa00592a294af0e728009745c4a600951ca6ada46579" name="a99074d693fede03f1eb92fa00592a294af0e728009745c4a600951ca6ada46579"></a>MAP_SAVE_STRIP&#160;</td><td class="fielddoc"><p>texture strip, else a submap uses its parent's </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a99074d693fede03f1eb92fa00592a294ac6b02491d99704206611bdc72403c4dd" name="a99074d693fede03f1eb92fa00592a294ac6b02491d99704206611bdc72403c4dd"></a>MAP_SAVE_ROOT&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a8958de737697e764cf48c1aede2cacb5" name="a8958de737697e764cf48c1aede2cacb5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8958de737697e764cf48c1aede2cacb5">&#9670;&#160;</a></span>operator==()</h2>

@@ -17,8 +17,9 @@ var searchData=
   ['rigger_5fbone_5fradius_14',['RIGGER_BONE_RADIUS',['../rigger_8h.html#a3df23c8fcf6a5f7a2b38a35e109cc2e7',1,'rigger.h']]],
   ['rigger_5fjoint_5fradius_15',['RIGGER_JOINT_RADIUS',['../rigger_8h.html#aeef8f52731204388d45d74ea1301f39f',1,'rigger.h']]],
   ['rigger_5fview_5fscale_16',['RIGGER_VIEW_SCALE',['../rigger_8h.html#afc8465be8d8cbdcc2e17f085b72ef49f',1,'rigger.h']]],
-  ['rightx_17',['rightX',['../class_gamepad.html#a17919c2679070b8d17c44ee60f4382dd',1,'Gamepad']]],
-  ['righty_18',['rightY',['../class_gamepad.html#a140dc1104fcc9a052c18fd9f9fc2eecc',1,'Gamepad']]],
-  ['rigview_19',['rigView',['../class_rigger.html#a2ad2b35286274832e97bd1c4830bc297',1,'Rigger']]],
-  ['rootmap_20',['rootMap',['../class_editor.html#a3319fc35ac9b4f9ab3bf8c201ea6ce13',1,'Editor']]]
+  ['righttrigger_17',['rightTrigger',['../class_gamepad.html#ab330b58947e17f1678d9e6b388fe484f',1,'Gamepad']]],
+  ['rightx_18',['rightX',['../class_gamepad.html#a17919c2679070b8d17c44ee60f4382dd',1,'Gamepad']]],
+  ['righty_19',['rightY',['../class_gamepad.html#a140dc1104fcc9a052c18fd9f9fc2eecc',1,'Gamepad']]],
+  ['rigview_20',['rigView',['../class_rigger.html#a2ad2b35286274832e97bd1c4830bc297',1,'Rigger']]],
+  ['rootmap_21',['rootMap',['../class_editor.html#a3319fc35ac9b4f9ab3bf8c201ea6ce13',1,'Editor']]]
 ];

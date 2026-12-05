@@ -194,6 +194,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a56ea2478521322772594f0946a68ad7a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="struct_renderer_1_1_wall.html" title="Renderer-side wall (compact variant).">Wall</a> picked by the last registered click, ClickNoWall if none.  <br /></td></tr>
 <tr class="memitem:a9a630667ce0f79ad83dfa589f06c790c" id="r_a9a630667ce0f79ad83dfa589f06c790c"><td class="memItemLeft"><a class="el" href="struct_renderer_1_1_levels.html">Levels</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9a630667ce0f79ad83dfa589f06c790c">probeLevels</a> (const QVector3D &amp;pos, float pan)</td></tr>
 <tr class="memdesc:a9a630667ce0f79ad83dfa589f06c790c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Floor and ceiling at a position, found by casting one ray (pan in radians) Uses the walls of the last <a class="el" href="#a5273a66f5f05f666de8532a69a7a7f75" title="Render the scene to the internal frame (see getImage).">render()</a>. The map is expected to delimit any floor / ceiling change with a wall, so a single ray finds the planes around pos.  <br /></td></tr>
+<tr class="memitem:a999923ea6564b061626570d40d88f923" id="r_a999923ea6564b061626570d40d88f923"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a999923ea6564b061626570d40d88f923">batchesClear</a> ()</td></tr>
+<tr class="memdesc:a999923ea6564b061626570d40d88f923"><td class="mdescLeft">&#160;</td><td class="mdescRight">Empty the scene, before appending the batches of the next frame.  <br /></td></tr>
+<tr class="memitem:aa02bab63261ce2fc5763f389e16eb639" id="r_aa02bab63261ce2fc5763f389e16eb639"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa02bab63261ce2fc5763f389e16eb639">batchAppend</a> (const <a class="el" href="class_batch.html">Batch</a> &amp;batch)</td></tr>
+<tr class="memdesc:aa02bab63261ce2fc5763f389e16eb639"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a batch into the scene.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -278,7 +282,7 @@ Static Public Attributes</h2></td></tr>
 <tr class="memdesc:ada88c84dcb013f02d2c138044249603e"><td class="mdescLeft">&#160;</td><td class="mdescRight">height tolerance for the walls and caps  <br /></td></tr>
 <tr class="memitem:a01c2c4661727588e14d5d6071c3636f6" id="r_a01c2c4661727588e14d5d6071c3636f6"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a01c2c4661727588e14d5d6071c3636f6">DefaultFrameResoX</a> = 960</td></tr>
 <tr class="memdesc:a01c2c4661727588e14d5d6071c3636f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">in pixels  <br /></td></tr>
-<tr class="memitem:aeb834f1e8fc6c7ff353e7498140ebb76" id="r_aeb834f1e8fc6c7ff353e7498140ebb76"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aeb834f1e8fc6c7ff353e7498140ebb76">DefaultFrameResoY</a> = 536</td></tr>
+<tr class="memitem:aeb834f1e8fc6c7ff353e7498140ebb76" id="r_aeb834f1e8fc6c7ff353e7498140ebb76"><td class="memItemLeft">static constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#aeb834f1e8fc6c7ff353e7498140ebb76">DefaultFrameResoY</a> = 540</td></tr>
 <tr class="memdesc:aeb834f1e8fc6c7ff353e7498140ebb76"><td class="mdescLeft">&#160;</td><td class="mdescRight">in pixels  <br /></td></tr>
 <tr class="memitem:abfe60f065e84ea9d0ae9e688a31246d0" id="r_abfe60f065e84ea9d0ae9e688a31246d0"><td class="memItemLeft">static constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#abfe60f065e84ea9d0ae9e688a31246d0">DefaultFOVAngle</a> = 80.0f</td></tr>
 <tr class="memdesc:abfe60f065e84ea9d0ae9e688a31246d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">horizontal, in degrees  <br /></td></tr>
@@ -345,10 +349,7 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a587eb3480183c9df807a47f255ac23cb" id="r_a587eb3480183c9df807a47f255ac23cb"><td class="memItemLeft">static constexpr uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a587eb3480183c9df807a47f255ac23cb">ClickNoWall</a> = 0xFFFF</td></tr>
 <tr class="memdesc:a587eb3480183c9df807a47f255ac23cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returned by clickGetWallID when no wall was picked.  <br /></td></tr>
 </table>
-<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>DIE ENGINE Depth Integration Engine / A modern ray-caster (c) Fred's Lab 2024-2026 Frédéric Meslin / <a href="mai'+'lto:+'inf'+'o@'+'fre'+'ds'+'lab'+'.n'+'et'">info@<span class="obfuscator">.nosp@m.</span>fred<span class="obfuscator">.nosp@m.</span>slab.<span class="obfuscator">.nosp@m.</span>net</a> SPDX-License-Identifier: MIT If used commercially, contributions, donations are highly appreciated.</p>
-<p>3d engine </p>
-</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a3875ff06d11d0333dfb1a125b48cb977" name="a3875ff06d11d0333dfb1a125b48cb977"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3875ff06d11d0333dfb1a125b48cb977">&#9670;&#160;</a></span>FLAGS</h2>
 
@@ -412,6 +413,45 @@ Static Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aa02bab63261ce2fc5763f389e16eb639" name="aa02bab63261ce2fc5763f389e16eb639"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa02bab63261ce2fc5763f389e16eb639">&#9670;&#160;</a></span>batchAppend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool Renderer::batchAppend </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="class_batch.html">Batch</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>batch</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy a batch into the scene. </p>
+<dl class="section return"><dt>Returns</dt><dd>false when the pools cannot hold all of it (the walls and lights that fit are kept) </dd></dl>
+
+</div>
+</div>
+<a id="a999923ea6564b061626570d40d88f923" name="a999923ea6564b061626570d40d88f923"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a999923ea6564b061626570d40d88f923">&#9670;&#160;</a></span>batchesClear()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Renderer::batchesClear </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Empty the scene, before appending the batches of the next frame. </p>
+
+</div>
+</div>
 <a id="a1f0c49800e1b601aaafc58545804fc67" name="a1f0c49800e1b601aaafc58545804fc67"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1f0c49800e1b601aaafc58545804fc67">&#9670;&#160;</a></span>checkFlag()</h2>
 
@@ -1091,7 +1131,7 @@ Static Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int Renderer::DefaultFrameResoY = 536</td>
+          <td class="memname">int Renderer::DefaultFrameResoY = 540</td>
         </tr>
       </table>
   </td>

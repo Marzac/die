@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['view_5f3d_0',['VIEW_3D',['../editor_8h.html#ade00fbf792f87faddb77086173288a2da4375a60e14fef53ba84b94d09ac91af9',1,'editor.h']]],
-  ['view_5ffront_1',['VIEW_FRONT',['../editor_8h.html#ade00fbf792f87faddb77086173288a2da80bf480600ad5510f0a7fc818487b300',1,'editor.h']]],
-  ['view_5fside_2',['VIEW_SIDE',['../editor_8h.html#ade00fbf792f87faddb77086173288a2da3902519c5d10995009774a195c2720c1',1,'editor.h']]],
-  ['view_5ftop_3',['VIEW_TOP',['../editor_8h.html#ade00fbf792f87faddb77086173288a2da72ac0da8f5b0f9f4e68f0a61ccdb0869',1,'editor.h']]]
+  ['rig_5fmode_5fbones_0',['RIG_MODE_BONES',['../rigger_8h.html#ac768e808e076de05c5650d05eef496faa37757a4c6d0a22d30db4600540b51519',1,'rigger.h']]],
+  ['rig_5fmode_5fconfig_1',['RIG_MODE_CONFIG',['../rigger_8h.html#ac768e808e076de05c5650d05eef496faa869b6fc026d902bf70afe9a34f16572b',1,'rigger.h']]],
+  ['rig_5fmode_5fjoints_2',['RIG_MODE_JOINTS',['../rigger_8h.html#ac768e808e076de05c5650d05eef496faac03e88ca87c1c28e30c626b98c8a0a6a',1,'rigger.h']]]
 ];

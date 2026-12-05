@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['node_5fflag_5ffree_0',['NODE_FLAG_FREE',['../mapobjects_8h.html#a0a15ec02016d95773bd85299ec3b1891a90b6d064518137d1e82b063fe563f358',1,'mapobjects.h']]],
-  ['node_5fflag_5fused_1',['NODE_FLAG_USED',['../mapobjects_8h.html#a0a15ec02016d95773bd85299ec3b1891a1cfe22e81ebac5a2458dc55178868442',1,'mapobjects.h']]]
+  ['map_5fsave_5fenvironment_0',['MAP_SAVE_ENVIRONMENT',['../map_8h.html#a99074d693fede03f1eb92fa00592a294a32aa0450cc6add19768bd0d369f03e04',1,'map.h']]],
+  ['map_5fsave_5froot_1',['MAP_SAVE_ROOT',['../map_8h.html#a99074d693fede03f1eb92fa00592a294ac6b02491d99704206611bdc72403c4dd',1,'map.h']]],
+  ['map_5fsave_5fstrip_2',['MAP_SAVE_STRIP',['../map_8h.html#a99074d693fede03f1eb92fa00592a294af0e728009745c4a600951ca6ada46579',1,'map.h']]]
 ];

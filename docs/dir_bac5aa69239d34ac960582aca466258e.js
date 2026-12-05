@@ -1,5 +1,7 @@
 var dir_bac5aa69239d34ac960582aca466258e =
 [
+    [ "dlgstaircase.cpp", "dlgstaircase_8cpp.html", null ],
+    [ "dlgstaircase.h", "dlgstaircase_8h.html", "dlgstaircase_8h" ],
     [ "editor.cpp", "editor_8cpp.html", "editor_8cpp" ],
     [ "editor.h", "editor_8h.html", "editor_8h" ],
     [ "globals.h", "globals_8h.html", "globals_8h" ],
@@ -8,6 +10,8 @@ var dir_bac5aa69239d34ac960582aca466258e =
     [ "mainwindow.h", "editor_2mainwindow_8h.html", "editor_2mainwindow_8h" ],
     [ "renderwindow.cpp", "renderwindow_8cpp.html", null ],
     [ "renderwindow.h", "renderwindow_8h.html", "renderwindow_8h" ],
+    [ "tools.cpp", "tools_8cpp.html", null ],
+    [ "tools.h", "tools_8h.html", "tools_8h" ],
     [ "walker.cpp", "walker_8cpp.html", "walker_8cpp" ],
     [ "walker.h", "walker_8h.html", "walker_8h" ],
     [ "wdgmapeditor.cpp", "wdgmapeditor_8cpp.html", null ],

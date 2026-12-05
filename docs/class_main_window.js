@@ -36,8 +36,6 @@ var class_main_window =
     [ "updateSpeakerProperties", "class_main_window.html#a42d2213b85f0d99960fd363bcf431dc7", null ],
     [ "updateSpriteProperties", "class_main_window.html#aae03f249ed631d5afa60bfcfdb21885a", null ],
     [ "updateSpriteTexture", "class_main_window.html#a556d6f01bd86f82baca5af7d9a27218a", null ],
-    [ "updateStaircaseProperties", "class_main_window.html#a5b4bcdbdf1b878e94b67435ff23769da", null ],
-    [ "updateStaircaseTexture", "class_main_window.html#a16042fa3f98647359e5804eb4121ee6d", null ],
     [ "updateSubmapProperties", "class_main_window.html#a7c2014fb923f00226511dba97750e12a", null ],
     [ "updateSunProperties", "class_main_window.html#ac47252921b21d6b5c39e30204c50c69b", null ],
     [ "updateTagProperties", "class_main_window.html#a7126640f6653f5d6d3efd6b5bc57661d", null ],

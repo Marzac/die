@@ -2,6 +2,7 @@ var hierarchy =
 [
     [ "Animation", "struct_animation.html", null ],
     [ "Audio", "class_audio.html", null ],
+    [ "Batch", "class_batch.html", null ],
     [ "Bone", "struct_bone.html", null ],
     [ "Renderer::BoundingBox", "struct_renderer_1_1_bounding_box.html", null ],
     [ "Renderer::Cap3D", "struct_renderer_1_1_cap3_d.html", null ],
@@ -22,6 +23,9 @@ var hierarchy =
     [ "Node", "struct_node.html", null ],
     [ "Renderer::Node", "struct_renderer_1_1_node.html", null ],
     [ "Path", "struct_path.html", null ],
+    [ "QDialog", null, [
+      [ "DlgStaircase", "class_dlg_staircase.html", null ]
+    ] ],
     [ "QMainWindow", null, [
       [ "MainWindow", "class_main_window.html", null ],
       [ "MainWindow", "class_main_window.html", null ]
@@ -44,7 +48,7 @@ var hierarchy =
     [ "Rigger", "class_rigger.html", null ],
     [ "Speaker", "struct_speaker.html", null ],
     [ "Sprite", "struct_sprite.html", null ],
-    [ "Staircase", "struct_staircase.html", null ],
+    [ "StaircaseParams", "struct_staircase_params.html", null ],
     [ "Striper", "class_striper.html", null ],
     [ "Submap", "struct_submap.html", null ],
     [ "Sun", "struct_sun.html", null ],
@@ -52,6 +56,7 @@ var hierarchy =
     [ "Tag", "struct_tag.html", null ],
     [ "Tags", "class_tags.html", null ],
     [ "Texture", "struct_texture.html", null ],
+    [ "Tools", "class_tools.html", null ],
     [ "Triangle", "struct_triangle.html", null ],
     [ "ViewMouse", "class_view_mouse.html", null ],
     [ "Viewpoint", "struct_viewpoint.html", null ],

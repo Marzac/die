@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['view_5fmodes_0',['VIEW_MODES',['../editor_8h.html#ade00fbf792f87faddb77086173288a2d',1,'editor.h']]]
+  ['rig_5fflags_0',['RIG_FLAGS',['../rigger_8h.html#ac95c8ad127392173831bcec1680219a3',1,'rigger.h']]],
+  ['rig_5fmodes_1',['RIG_MODES',['../rigger_8h.html#ac768e808e076de05c5650d05eef496fa',1,'rigger.h']]]
 ];
