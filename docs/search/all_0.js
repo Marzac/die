@@ -1,13 +1,13 @@
 var searchData=
 [
   ['a_20new_20shoot_20at_20raycasting_0',['A new shoot at raycasting',['../md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html',1,'']]],
-  ['a_20personal_20note_1',['A personal note',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md40',1,'']]],
-  ['a_20weird_20codebase_2',['A weird codebase',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md33',1,'']]],
+  ['a_20personal_20note_1',['A personal note',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md41',1,'']]],
+  ['a_20weird_20codebase_2',['A weird codebase',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md34',1,'']]],
   ['accel_3',['accel',['../class_walker.html#a0f1df9d510b1d5db0262dbcc5be24ca3',1,'Walker']]],
   ['advanced_20objects_4',['Advanced objects',['../md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md10',1,'']]],
   ['advanced_20tools_5',['Advanced tools',['../md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md26',1,'']]],
   ['align_6',['align',['../class_editor.html#a4e6bf6c3aa4dcef5b9e986c6ce52375b',1,'Editor']]],
-  ['all_20platforms_7',['All platforms',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md37',1,'']]],
+  ['all_20platforms_7',['All platforms',['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md38',1,'']]],
   ['ambient_20light_8',['Ambient light',['../md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md16',1,'']]],
   ['ambient_20occlusion_9',['Ambient occlusion',['../md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md20',1,'']]],
   ['ambientcolor_10',['ambientColor',['../struct_sun.html#a497c90a22dc0a3aace08b77c1b7a6ca9',1,'Sun']]],

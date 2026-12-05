@@ -21,6 +21,8 @@ var class_renderer =
       [ "FLAGS_DEFAULT", "class_renderer.html#a3875ff06d11d0333dfb1a125b48cb977aa47d034e175f862415e33ac805de8c40", null ]
     ] ],
     [ "Renderer", "class_renderer.html#a7ebf46f54dab9905f79b80f7fddb76a6", null ],
+    [ "batchAppend", "class_renderer.html#aa02bab63261ce2fc5763f389e16eb639", null ],
+    [ "batchesClear", "class_renderer.html#a999923ea6564b061626570d40d88f923", null ],
     [ "checkFlag", "class_renderer.html#a1f0c49800e1b601aaafc58545804fc67", null ],
     [ "clickGetWallID", "class_renderer.html#a56ea2478521322772594f0946a68ad7a", null ],
     [ "clickRegister", "class_renderer.html#a1b547a5b3d9f56d24d5e922a509e9696", null ],

@@ -16,7 +16,7 @@ var searchData=
   ['render_13',['render',['../class_renderer.html#a5273a66f5f05f666de8532a69a7a7f75',1,'Renderer']]],
   ['renderanimationframe_14',['renderAnimationFrame',['../class_rigger.html#a79c81e90d01471ccb178a43c624fdf68',1,'Rigger']]],
   ['renderer_15',['Renderer',['../class_renderer.html',1,'Renderer'],['../class_renderer.html#a7ebf46f54dab9905f79b80f7fddb76a6',1,'Renderer::Renderer()']]],
-  ['renderer_16',['renderer',['../renderer_8cpp.html#a96120bdea31dc797b1f3acbb8cf5a322',1,'renderer:&#160;renderer.cpp'],['../renderer_8h.html#a96120bdea31dc797b1f3acbb8cf5a322',1,'renderer:&#160;renderer.cpp'],['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md32',1,'The renderer']]],
+  ['renderer_16',['renderer',['../renderer_8cpp.html#a96120bdea31dc797b1f3acbb8cf5a322',1,'renderer:&#160;renderer.cpp'],['../renderer_8h.html#a96120bdea31dc797b1f3acbb8cf5a322',1,'renderer:&#160;renderer.cpp'],['../C:/Users/MarzacMusic/Documents/Projects/die/README.md#autotoc_md33',1,'The renderer']]],
   ['renderer_2ecpp_17',['renderer.cpp',['../renderer_8cpp.html',1,'']]],
   ['renderer_2eh_18',['renderer.h',['../renderer_8h.html',1,'']]],
   ['renderer_5fconfig_2ecpp_19',['renderer_config.cpp',['../renderer__config_8cpp.html',1,'']]],
@@ -48,10 +48,11 @@ var searchData=
   ['rigger_5fbone_5fradius_45',['RIGGER_BONE_RADIUS',['../rigger_8h.html#a3df23c8fcf6a5f7a2b38a35e109cc2e7',1,'rigger.h']]],
   ['rigger_5fjoint_5fradius_46',['RIGGER_JOINT_RADIUS',['../rigger_8h.html#aeef8f52731204388d45d74ea1301f39f',1,'rigger.h']]],
   ['rigger_5fview_5fscale_47',['RIGGER_VIEW_SCALE',['../rigger_8h.html#afc8465be8d8cbdcc2e17f085b72ef49f',1,'rigger.h']]],
-  ['rightx_48',['rightX',['../class_gamepad.html#a17919c2679070b8d17c44ee60f4382dd',1,'Gamepad']]],
-  ['righty_49',['rightY',['../class_gamepad.html#a140dc1104fcc9a052c18fd9f9fc2eecc',1,'Gamepad']]],
-  ['rigobjects_2eh_50',['rigobjects.h',['../rigobjects_8h.html',1,'']]],
-  ['rigview_51',['rigView',['../class_rigger.html#a2ad2b35286274832e97bd1c4830bc297',1,'Rigger']]],
-  ['rootmap_52',['rootMap',['../class_editor.html#a3319fc35ac9b4f9ab3bf8c201ea6ce13',1,'Editor']]],
-  ['rotate_53',['rotate',['../class_editor.html#a6da6ce968b98d515a1082dd4fa6e9f64',1,'Editor']]]
+  ['righttrigger_48',['rightTrigger',['../class_gamepad.html#ab330b58947e17f1678d9e6b388fe484f',1,'Gamepad']]],
+  ['rightx_49',['rightX',['../class_gamepad.html#a17919c2679070b8d17c44ee60f4382dd',1,'Gamepad']]],
+  ['righty_50',['rightY',['../class_gamepad.html#a140dc1104fcc9a052c18fd9f9fc2eecc',1,'Gamepad']]],
+  ['rigobjects_2eh_51',['rigobjects.h',['../rigobjects_8h.html',1,'']]],
+  ['rigview_52',['rigView',['../class_rigger.html#a2ad2b35286274832e97bd1c4830bc297',1,'Rigger']]],
+  ['rootmap_53',['rootMap',['../class_editor.html#a3319fc35ac9b4f9ab3bf8c201ea6ce13',1,'Editor']]],
+  ['rotate_54',['rotate',['../class_editor.html#a6da6ce968b98d515a1082dd4fa6e9f64',1,'Editor']]]
 ];

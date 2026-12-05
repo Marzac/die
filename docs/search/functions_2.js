@@ -2,7 +2,7 @@ var searchData=
 [
   ['capturestate_0',['captureState',['../class_map.html#aec0970ab17296ba1254b2d1d0e57d092',1,'Map']]],
   ['checkflag_1',['checkFlag',['../class_renderer.html#a1f0c49800e1b601aaafc58545804fc67',1,'Renderer']]],
-  ['clear_2',['clear',['../class_tags.html#a64bf07ae387a1ded1f77852da378f6ec',1,'Tags']]],
+  ['clear_2',['clear',['../class_batch.html#ab580ee88694cda3c17e50849c64540dd',1,'Batch::clear()'],['../class_tags.html#a64bf07ae387a1ded1f77852da378f6ec',1,'Tags::clear()']]],
   ['clickgetwallid_3',['clickGetWallID',['../class_renderer.html#a56ea2478521322772594f0946a68ad7a',1,'Renderer']]],
   ['clickregister_4',['clickRegister',['../class_renderer.html#a1b547a5b3d9f56d24d5e922a509e9696',1,'Renderer']]],
   ['colorsalphablendsse4_5',['colorsAlphaBlendSSE4',['../colors_8h.html#a61db527911951d20a89c22a9a4bbf7f3',1,'colors.h']]],

@@ -5,7 +5,6 @@ var editor_8h =
       [ "EDIT_MODE_NODES", "editor_8h.html#a328b1723d72358a593e33b30b39b89eda31971e2421670d1373705881874efa78", null ],
       [ "EDIT_MODE_WALLS", "editor_8h.html#a328b1723d72358a593e33b30b39b89edac2b402a3e5afbd1a447858b1b4682ebd", null ],
       [ "EDIT_MODE_SUBMAPS", "editor_8h.html#a328b1723d72358a593e33b30b39b89eda347c9c1ad19a34846fffb156a4978283", null ],
-      [ "EDIT_MODE_STAIRCASES", "editor_8h.html#a328b1723d72358a593e33b30b39b89eda599308ec659cb5585e4d92abe1116261", null ],
       [ "EDIT_MODE_DOORS", "editor_8h.html#a328b1723d72358a593e33b30b39b89eda767be8ead8f63364e5d31d94586f1ca3", null ],
       [ "EDIT_MODE_LIFTS", "editor_8h.html#a328b1723d72358a593e33b30b39b89edab94db3a4cab2b7b3a6f309623fef7826", null ],
       [ "EDIT_MODE_SPRITES", "editor_8h.html#a328b1723d72358a593e33b30b39b89edaacd18395b0d27baae5b531b0f9e4d83a", null ],

@@ -131,6 +131,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4bda7e754189fdff9b23cc814196302d" id="r_a4bda7e754189fdff9b23cc814196302d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4bda7e754189fdff9b23cc814196302d">nudge</a> (const QVector3D &amp;dp)</td></tr>
 <tr class="memitem:a6da6ce968b98d515a1082dd4fa6e9f64" id="r_a6da6ce968b98d515a1082dd4fa6e9f64"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6da6ce968b98d515a1082dd4fa6e9f64">rotate</a> (float degrees)</td></tr>
 <tr class="memitem:a3a241b67d816ebc73c0a93cbbaa847fd" id="r_a3a241b67d816ebc73c0a93cbbaa847fd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3a241b67d816ebc73c0a93cbbaa847fd">flip</a> (bool horizontal)</td></tr>
+<tr class="memitem:a4771a1917f91fcd54f111cbdb14a888d" id="r_a4771a1917f91fcd54f111cbdb14a888d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4771a1917f91fcd54f111cbdb14a888d">scale</a> (const QVector3D &amp;factor)</td></tr>
 <tr class="memitem:a2b3551c8f8497fd0799500775ef2c82f" id="r_a2b3551c8f8497fd0799500775ef2c82f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b3551c8f8497fd0799500775ef2c82f">nodeSelect</a> (int nId)</td></tr>
 <tr class="memitem:ac8bc7b419f1579a1ae1e9d8e85b76756" id="r_ac8bc7b419f1579a1ae1e9d8e85b76756"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac8bc7b419f1579a1ae1e9d8e85b76756">nodeAdd</a> (QVector3D pos, int &amp;nId)</td></tr>
 <tr class="memitem:a9ee52b911abe86c4e3c0fc442a21de06" id="r_a9ee52b911abe86c4e3c0fc442a21de06"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9ee52b911abe86c4e3c0fc442a21de06">nodeDelete</a> (int nId)</td></tr>
@@ -174,13 +175,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae3841dd49c3d28aaa8b6c1cfa8d3076f" id="r_ae3841dd49c3d28aaa8b6c1cfa8d3076f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae3841dd49c3d28aaa8b6c1cfa8d3076f">spriteDeselectAll</a> ()</td></tr>
 <tr class="memitem:acae9e56de5d929e103a52f096918e5fa" id="r_acae9e56de5d929e103a52f096918e5fa"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#acae9e56de5d929e103a52f096918e5fa">spriteFindInCircle</a> (<a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a> mode, QVector2D pos, int &amp;bId)</td></tr>
 <tr class="memitem:a023c9d4a7e0fcd11264f9de1d3722ca8" id="r_a023c9d4a7e0fcd11264f9de1d3722ca8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a023c9d4a7e0fcd11264f9de1d3722ca8">spriteFindInRect</a> (<a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a> mode, QVector2D c1, QVector2D c2, int &amp;bId)</td></tr>
-<tr class="memitem:a03494956405813eee5d5273762a252b3" id="r_a03494956405813eee5d5273762a252b3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a03494956405813eee5d5273762a252b3">staircaseSelect</a> (int hId)</td></tr>
-<tr class="memitem:ac46a329a5fc7d47a0c0a7ba48bb1be9b" id="r_ac46a329a5fc7d47a0c0a7ba48bb1be9b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac46a329a5fc7d47a0c0a7ba48bb1be9b">staircaseAdd</a> (int node, uint16_t texId, int &amp;hId)</td></tr>
-<tr class="memitem:a740ff691c82c39a174d4b8d9ba8d99ec" id="r_a740ff691c82c39a174d4b8d9ba8d99ec"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a740ff691c82c39a174d4b8d9ba8d99ec">staircaseDelete</a> (int hId)</td></tr>
-<tr class="memitem:aab21dd55eaf3f728c670d29e7ca417b2" id="r_aab21dd55eaf3f728c670d29e7ca417b2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aab21dd55eaf3f728c670d29e7ca417b2">staircaseSelectAll</a> ()</td></tr>
-<tr class="memitem:a8474a057265cbc4281c9e5e2dca3516b" id="r_a8474a057265cbc4281c9e5e2dca3516b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8474a057265cbc4281c9e5e2dca3516b">staircaseDeselectAll</a> ()</td></tr>
-<tr class="memitem:a6f2497dc4687df1b05064f8677bea147" id="r_a6f2497dc4687df1b05064f8677bea147"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a6f2497dc4687df1b05064f8677bea147">staircaseFindInCircle</a> (<a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a> mode, QVector2D pos, int &amp;hId)</td></tr>
-<tr class="memitem:a4955e3675ae893c1bad8439cc86fa64f" id="r_a4955e3675ae893c1bad8439cc86fa64f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4955e3675ae893c1bad8439cc86fa64f">staircaseFindInRect</a> (<a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a> mode, QVector2D c1, QVector2D c2, int &amp;hId)</td></tr>
 <tr class="memitem:a8ebc814047d6bea10d1a816f1db43152" id="r_a8ebc814047d6bea10d1a816f1db43152"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8ebc814047d6bea10d1a816f1db43152">lightSelect</a> (int lId)</td></tr>
 <tr class="memitem:ab85260be4ecd8921980ff97fd1279c4b" id="r_ab85260be4ecd8921980ff97fd1279c4b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab85260be4ecd8921980ff97fd1279c4b">lightAdd</a> (int node, int &amp;lId)</td></tr>
 <tr class="memitem:ab48f21e9566e917987b805544fd1f76a" id="r_ab48f21e9566e917987b805544fd1f76a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab48f21e9566e917987b805544fd1f76a">lightDelete</a> (int lId)</td></tr>
@@ -223,7 +217,6 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a67b3a425e1dbace0f6f3c5cfdeec7cc8" id="r_a67b3a425e1dbace0f6f3c5cfdeec7cc8"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a67b3a425e1dbace0f6f3c5cfdeec7cc8">selectedDoor</a></td></tr>
 <tr class="memitem:a465fc7f8e05988f309186e0edfda8d81" id="r_a465fc7f8e05988f309186e0edfda8d81"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a465fc7f8e05988f309186e0edfda8d81">selectedLift</a></td></tr>
 <tr class="memitem:aceed50270976480b2ccd25928db899f9" id="r_aceed50270976480b2ccd25928db899f9"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aceed50270976480b2ccd25928db899f9">selectedSprite</a></td></tr>
-<tr class="memitem:a00b983c26b7755256e244ee401052187" id="r_a00b983c26b7755256e244ee401052187"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a00b983c26b7755256e244ee401052187">selectedStaircase</a></td></tr>
 <tr class="memitem:a52704d2bbbb5c61f79b4826cfecfe1b7" id="r_a52704d2bbbb5c61f79b4826cfecfe1b7"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a52704d2bbbb5c61f79b4826cfecfe1b7">selectedLight</a></td></tr>
 <tr class="memitem:a8acb975d2b18ed7090f984cbf88cb0ee" id="r_a8acb975d2b18ed7090f984cbf88cb0ee"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a8acb975d2b18ed7090f984cbf88cb0ee">selectedSpeaker</a></td></tr>
 <tr class="memitem:a2394348fd5a2383bc940e3306e111471" id="r_a2394348fd5a2383bc940e3306e111471"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a2394348fd5a2383bc940e3306e111471">selectedPath</a></td></tr>
@@ -234,7 +227,6 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a98be9503b2b02355ea4eb5e267fa0f07" id="r_a98be9503b2b02355ea4eb5e267fa0f07"><td class="memItemLeft">QList&lt; <a class="el" href="struct_door.html">Door</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a98be9503b2b02355ea4eb5e267fa0f07">copyDoors</a></td></tr>
 <tr class="memitem:aed2e53e9736136cf6c5e7a7163019b7a" id="r_aed2e53e9736136cf6c5e7a7163019b7a"><td class="memItemLeft">QList&lt; <a class="el" href="struct_lift.html">Lift</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aed2e53e9736136cf6c5e7a7163019b7a">copyLifts</a></td></tr>
 <tr class="memitem:a0c07d434c44f1c690f6e3a2bcaf10ad3" id="r_a0c07d434c44f1c690f6e3a2bcaf10ad3"><td class="memItemLeft">QList&lt; <a class="el" href="struct_sprite.html">Sprite</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0c07d434c44f1c690f6e3a2bcaf10ad3">copySprites</a></td></tr>
-<tr class="memitem:a2e997d28693368d22d8f1e1a44d29942" id="r_a2e997d28693368d22d8f1e1a44d29942"><td class="memItemLeft">QList&lt; <a class="el" href="struct_staircase.html">Staircase</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2e997d28693368d22d8f1e1a44d29942">copyStaircases</a></td></tr>
 <tr class="memitem:af4b4a91cf5c1c82c1dcc9b9d22218d4e" id="r_af4b4a91cf5c1c82c1dcc9b9d22218d4e"><td class="memItemLeft">QList&lt; <a class="el" href="struct_light.html">Light</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af4b4a91cf5c1c82c1dcc9b9d22218d4e">copyLights</a></td></tr>
 <tr class="memitem:ae254ee87d613687234f721a812be76b0" id="r_ae254ee87d613687234f721a812be76b0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae254ee87d613687234f721a812be76b0">gridSnap</a></td></tr>
 <tr class="memitem:abd875ba7103f080a7d37f0d4286715c8" id="r_abd875ba7103f080a7d37f0d4286715c8"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#abd875ba7103f080a7d37f0d4286715c8">gridSize</a></td></tr>
@@ -1191,6 +1183,23 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a4771a1917f91fcd54f111cbdb14a888d" name="a4771a1917f91fcd54f111cbdb14a888d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4771a1917f91fcd54f111cbdb14a888d">&#9670;&#160;</a></span>scale()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Editor::scale </td>
+          <td>(</td>
+          <td class="paramtype">const QVector3D &amp;</td>          <td class="paramname"><span class="paramname"><em>factor</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8fc8b3c7b9e7d5a12c104b68a6fc2f0f" name="a8fc8b3c7b9e7d5a12c104b68a6fc2f0f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8fc8b3c7b9e7d5a12c104b68a6fc2f0f">&#9670;&#160;</a></span>selectAll()</h2>
 
@@ -1513,157 +1522,6 @@ Static Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">void Editor::spriteSelectAll </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac46a329a5fc7d47a0c0a7ba48bb1be9b" name="ac46a329a5fc7d47a0c0a7ba48bb1be9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac46a329a5fc7d47a0c0a7ba48bb1be9b">&#9670;&#160;</a></span>staircaseAdd()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool Editor::staircaseAdd </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>texId</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int &amp;</td>          <td class="paramname"><span class="paramname"><em>hId</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a740ff691c82c39a174d4b8d9ba8d99ec" name="a740ff691c82c39a174d4b8d9ba8d99ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a740ff691c82c39a174d4b8d9ba8d99ec">&#9670;&#160;</a></span>staircaseDelete()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Editor::staircaseDelete </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>hId</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a8474a057265cbc4281c9e5e2dca3516b" name="a8474a057265cbc4281c9e5e2dca3516b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8474a057265cbc4281c9e5e2dca3516b">&#9670;&#160;</a></span>staircaseDeselectAll()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Editor::staircaseDeselectAll </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a6f2497dc4687df1b05064f8677bea147" name="a6f2497dc4687df1b05064f8677bea147"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6f2497dc4687df1b05064f8677bea147">&#9670;&#160;</a></span>staircaseFindInCircle()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool Editor::staircaseFindInCircle </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">QVector2D</td>          <td class="paramname"><span class="paramname"><em>pos</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int &amp;</td>          <td class="paramname"><span class="paramname"><em>hId</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a4955e3675ae893c1bad8439cc86fa64f" name="a4955e3675ae893c1bad8439cc86fa64f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4955e3675ae893c1bad8439cc86fa64f">&#9670;&#160;</a></span>staircaseFindInRect()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool Editor::staircaseFindInRect </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="editor_8h.html#ade00fbf792f87faddb77086173288a2d">VIEW_MODES</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">QVector2D</td>          <td class="paramname"><span class="paramname"><em>c1</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">QVector2D</td>          <td class="paramname"><span class="paramname"><em>c2</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int &amp;</td>          <td class="paramname"><span class="paramname"><em>hId</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a03494956405813eee5d5273762a252b3" name="a03494956405813eee5d5273762a252b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03494956405813eee5d5273762a252b3">&#9670;&#160;</a></span>staircaseSelect()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Editor::staircaseSelect </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>hId</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aab21dd55eaf3f728c670d29e7ca417b2" name="aab21dd55eaf3f728c670d29e7ca417b2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aab21dd55eaf3f728c670d29e7ca417b2">&#9670;&#160;</a></span>staircaseSelectAll()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void Editor::staircaseSelectAll </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -2192,20 +2050,6 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a2e997d28693368d22d8f1e1a44d29942" name="a2e997d28693368d22d8f1e1a44d29942"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e997d28693368d22d8f1e1a44d29942">&#9670;&#160;</a></span>copyStaircases</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">QList&lt;<a class="el" href="struct_staircase.html">Staircase</a>&gt; Editor::copyStaircases</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="abffafeca283df8f6964b85133a56bebc" name="abffafeca283df8f6964b85133a56bebc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abffafeca283df8f6964b85133a56bebc">&#9670;&#160;</a></span>copyWalls</h2>
 
@@ -2452,20 +2296,6 @@ Static Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">int Editor::selectedSprite</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a00b983c26b7755256e244ee401052187" name="a00b983c26b7755256e244ee401052187"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a00b983c26b7755256e244ee401052187">&#9670;&#160;</a></span>selectedStaircase</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int Editor::selectedStaircase</td>
         </tr>
       </table>
 </div><div class="memdoc">

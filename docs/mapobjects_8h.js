@@ -7,7 +7,6 @@ var mapobjects_8h =
     [ "Door", "struct_door.html", "struct_door" ],
     [ "Lift", "struct_lift.html", "struct_lift" ],
     [ "Sprite", "struct_sprite.html", "struct_sprite" ],
-    [ "Staircase", "struct_staircase.html", "struct_staircase" ],
     [ "Light", "struct_light.html", "struct_light" ],
     [ "Speaker", "struct_speaker.html", "struct_speaker" ],
     [ "Path", "struct_path.html", "struct_path" ],
@@ -85,15 +84,6 @@ var mapobjects_8h =
       [ "SPRITE_FLAG_BACKCULLED", "mapobjects_8h.html#a84a550e9f46221ad40ee6895cfbb0b47a644dbea418515407536b3432cfd81a31", null ],
       [ "SPRITE_FLAG_AUTOPAN", "mapobjects_8h.html#a84a550e9f46221ad40ee6895cfbb0b47a143afc2629a8100a1945ceb9d7ca091f", null ],
       [ "SPRITE_FLAG_SHADOWS", "mapobjects_8h.html#a84a550e9f46221ad40ee6895cfbb0b47a3cd998c7fe8a6f39666ec218312edd8a", null ]
-    ] ],
-    [ "STAIRCASE_FLAGS", "mapobjects_8h.html#a48ed1ea4a457448326855fb961ea9dd6", [
-      [ "STAIRCASE_FLAG_FREE", "mapobjects_8h.html#a48ed1ea4a457448326855fb961ea9dd6ac0450286487dc4ff40d23fe895bc997d", null ]
-    ] ],
-    [ "STAIRCASE_SURFACES", "mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09a", [
-      [ "STAIRCASE_SURFACE_STEPFALL", "mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aa2e2ac613970199ffea05e156912f9224", null ],
-      [ "STAIRCASE_SURFACE_STEPTOP", "mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aaff61943f930f5f26db12cbf1931040ab", null ],
-      [ "STAIRCASE_SURFACE_SIDES", "mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aa11dcb57f5e14ab052ce109ba78b91684", null ],
-      [ "STAIRCASE_SURFACES_COUNT", "mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aa36c9e1e834ef53adf7b618e3c0174c6b", null ]
     ] ],
     [ "SURFACE_FLAGS", "mapobjects_8h.html#a75701b423affd8fe4c5b5375e6445f21", [
       [ "SURFACE_FLAG_REGULAR", "mapobjects_8h.html#a75701b423affd8fe4c5b5375e6445f21a46b2d3872029ff66b7f147e5d7ef02b3", null ],

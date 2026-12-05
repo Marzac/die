@@ -6,7 +6,7 @@ var searchData=
   ['texture_5flevels_5fmax_3',['TEXTURE_LEVELS_MAX',['../primitives_8h.html#a4e73ab54ffa5ba6038fcef77804be4e6',1,'primitives.h']]],
   ['textureid_4',['textureID',['../struct_renderer_1_1_wall.html#ab64bd80413b187d9ccc2ea71fa24b1e3',1,'Renderer::Wall']]],
   ['texturelayout_5',['textureLayout',['../class_map.html#a12fb27a648d26be9237b1660e5e5dffa',1,'Map']]],
-  ['textures_6',['textures',['../class_map.html#a3af301c42f694bf2a3e058d32957d2c5',1,'Map::textures'],['../class_renderer.html#ae65c0a34983199a98e0507e24aabec85',1,'Renderer::textures'],['../class_rig.html#aaf35e8ee8c6cd6ee690374eaeb5b9e89',1,'Rig::textures']]],
+  ['textures_6',['textures',['../class_batch.html#a977ddd897f2d3fb1520abb8d236b11ee',1,'Batch::textures'],['../class_map.html#a3af301c42f694bf2a3e058d32957d2c5',1,'Map::textures'],['../class_renderer.html#ae65c0a34983199a98e0507e24aabec85',1,'Renderer::textures'],['../class_rig.html#aaf35e8ee8c6cd6ee690374eaeb5b9e89',1,'Rig::textures']]],
   ['texturesallocated_7',['texturesAllocated',['../class_renderer.html#a6e27da5b80ecf68d4ffc6185f79bd32d',1,'Renderer']]],
   ['texturescount_8',['texturesCount',['../class_renderer.html#ad7f84b89da3c518b85fdb4124eb8713a',1,'Renderer']]],
   ['thick_9',['thick',['../struct_door.html#a13db76449e3405c4de89e65c1a300a84',1,'Door::thick'],['../struct_lift.html#a2bf2b51aaa2fafbf0bb856d01ab7dfc6',1,'Lift::thick']]],

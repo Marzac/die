@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>DIE Engine: Staircase Struct Reference</title>
+<title>DIE Engine: StaircaseParams Struct Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="codefolding.js"></script>
 <script type="text/javascript" src="clipboard.js"></script>
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_staircase.html','','struct_staircase-members'); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_staircase_params.html','','struct_staircase_params-members'); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -108,150 +108,162 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('struct_stairca
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">Staircase Struct Reference</div></div>
+  <div class="headertitle"><div class="title">StaircaseParams Struct Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p>Flight of steps.  
+<p>Staircase generator parameters.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="mapobjects_8h_source.html">mapobjects.h</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="tools_8h_source.html">tools.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ac42f90702818298a5734b821b95cc765" id="r_ac42f90702818298a5734b821b95cc765"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#ac42f90702818298a5734b821b95cc765">nodeID</a></td></tr>
-<tr class="memitem:a2796d98880366b90fd193fb7081af8d1" id="r_a2796d98880366b90fd193fb7081af8d1"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a2796d98880366b90fd193fb7081af8d1">pan</a></td></tr>
-<tr class="memitem:a43a88e25108ebb96c5e577a2f74e322a" id="r_a43a88e25108ebb96c5e577a2f74e322a"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a43a88e25108ebb96c5e577a2f74e322a">height</a></td></tr>
-<tr class="memitem:a192657b2ac19792de26e4da36245f018" id="r_a192657b2ac19792de26e4da36245f018"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a192657b2ac19792de26e4da36245f018">width</a></td></tr>
-<tr class="memitem:ae3c968efe9fb9397b5276c451d0236db" id="r_ae3c968efe9fb9397b5276c451d0236db"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#ae3c968efe9fb9397b5276c451d0236db">length</a></td></tr>
-<tr class="memitem:aedd16c291a5465417dedff35f3d79094" id="r_aedd16c291a5465417dedff35f3d79094"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#aedd16c291a5465417dedff35f3d79094">steps</a></td></tr>
-<tr class="memitem:a259e58260e7055831f4a82bcede63a16" id="r_a259e58260e7055831f4a82bcede63a16"><td class="memItemLeft"><a class="el" href="struct_surface.html">Surface</a>&#160;</td><td class="memItemRight"><a class="el" href="#a259e58260e7055831f4a82bcede63a16">surfaces</a> [<a class="el" href="mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aa36c9e1e834ef53adf7b618e3c0174c6b">STAIRCASE_SURFACES_COUNT</a>]</td></tr>
-<tr class="memitem:a778179ee07c81ff8ccae5950c26194ff" id="r_a778179ee07c81ff8ccae5950c26194ff"><td class="memItemLeft">uint16_t&#160;</td><td class="memItemRight"><a class="el" href="#a778179ee07c81ff8ccae5950c26194ff">flags</a></td></tr>
-<tr class="memitem:adaaeded96ea785ffa8b6c27b86188628" id="r_adaaeded96ea785ffa8b6c27b86188628"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#adaaeded96ea785ffa8b6c27b86188628">selected</a></td></tr>
+<tr class="memitem:afaf1cf706de1002d15a0badf2a913896" id="r_afaf1cf706de1002d15a0badf2a913896"><td class="memItemLeft">QVector3D&#160;</td><td class="memItemRight"><a class="el" href="#afaf1cf706de1002d15a0badf2a913896">center</a></td></tr>
+<tr class="memdesc:afaf1cf706de1002d15a0badf2a913896"><td class="mdescLeft">&#160;</td><td class="mdescRight">footprint center, at ground level  <br /></td></tr>
+<tr class="memitem:aab0bb6e63c6898e823ab797d15d7b483" id="r_aab0bb6e63c6898e823ab797d15d7b483"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#aab0bb6e63c6898e823ab797d15d7b483">pan</a></td></tr>
+<tr class="memdesc:aab0bb6e63c6898e823ab797d15d7b483"><td class="mdescLeft">&#160;</td><td class="mdescRight">ascends toward the pan direction  <br /></td></tr>
+<tr class="memitem:a9f2f040a00fe02d0f1be26978f85a6f2" id="r_a9f2f040a00fe02d0f1be26978f85a6f2"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a9f2f040a00fe02d0f1be26978f85a6f2">height</a></td></tr>
+<tr class="memitem:a9e6cc5c6e0061e587d2f0ebf4396b962" id="r_a9e6cc5c6e0061e587d2f0ebf4396b962"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a9e6cc5c6e0061e587d2f0ebf4396b962">width</a></td></tr>
+<tr class="memitem:a32788d38a69f1f7f79656893adbbe82b" id="r_a32788d38a69f1f7f79656893adbbe82b"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a32788d38a69f1f7f79656893adbbe82b">length</a></td></tr>
+<tr class="memitem:abcca82b4444ee857dfd99504b8a0924d" id="r_abcca82b4444ee857dfd99504b8a0924d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#abcca82b4444ee857dfd99504b8a0924d">steps</a></td></tr>
+<tr class="memitem:a14cf60ade33988a57be0a3e2c4e6c390" id="r_a14cf60ade33988a57be0a3e2c4e6c390"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a14cf60ade33988a57be0a3e2c4e6c390">floor</a></td></tr>
+<tr class="memdesc:a14cf60ade33988a57be0a3e2c4e6c390"><td class="mdescLeft">&#160;</td><td class="mdescRight">floor around the base  <br /></td></tr>
+<tr class="memitem:a97243e564fb9340c481e50af4259fc58" id="r_a97243e564fb9340c481e50af4259fc58"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a97243e564fb9340c481e50af4259fc58">ceiling</a></td></tr>
+<tr class="memdesc:a97243e564fb9340c481e50af4259fc58"><td class="mdescLeft">&#160;</td><td class="mdescRight">ceiling around the top  <br /></td></tr>
+<tr class="memitem:abe4a281ee48b40f2c2605c07e495cd4f" id="r_abe4a281ee48b40f2c2605c07e495cd4f"><td class="memItemLeft"><a class="el" href="struct_surface.html">Surface</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe4a281ee48b40f2c2605c07e495cd4f">surfaces</a> [<a class="el" href="tools_8h.html#a1010b834d1411130a7abf69a04714449a36c9e1e834ef53adf7b618e3c0174c6b">STAIRCASE_SURFACES_COUNT</a>]</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Flight of steps. </p>
+<div class="textblock"><p>Staircase generator parameters. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a778179ee07c81ff8ccae5950c26194ff" name="a778179ee07c81ff8ccae5950c26194ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a778179ee07c81ff8ccae5950c26194ff">&#9670;&#160;</a></span>flags</h2>
+<a id="a97243e564fb9340c481e50af4259fc58" name="a97243e564fb9340c481e50af4259fc58"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97243e564fb9340c481e50af4259fc58">&#9670;&#160;</a></span>ceiling</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t Staircase::flags</td>
+          <td class="memname">bool StaircaseParams::ceiling</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ceiling around the top </p>
+
+</div>
+</div>
+<a id="afaf1cf706de1002d15a0badf2a913896" name="afaf1cf706de1002d15a0badf2a913896"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afaf1cf706de1002d15a0badf2a913896">&#9670;&#160;</a></span>center</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">QVector3D StaircaseParams::center</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>footprint center, at ground level </p>
+
+</div>
+</div>
+<a id="a14cf60ade33988a57be0a3e2c4e6c390" name="a14cf60ade33988a57be0a3e2c4e6c390"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14cf60ade33988a57be0a3e2c4e6c390">&#9670;&#160;</a></span>floor</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool StaircaseParams::floor</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>floor around the base </p>
+
+</div>
+</div>
+<a id="a9f2f040a00fe02d0f1be26978f85a6f2" name="a9f2f040a00fe02d0f1be26978f85a6f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f2f040a00fe02d0f1be26978f85a6f2">&#9670;&#160;</a></span>height</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float StaircaseParams::height</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a43a88e25108ebb96c5e577a2f74e322a" name="a43a88e25108ebb96c5e577a2f74e322a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a43a88e25108ebb96c5e577a2f74e322a">&#9670;&#160;</a></span>height</h2>
+<a id="a32788d38a69f1f7f79656893adbbe82b" name="a32788d38a69f1f7f79656893adbbe82b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32788d38a69f1f7f79656893adbbe82b">&#9670;&#160;</a></span>length</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float Staircase::height</td>
+          <td class="memname">float StaircaseParams::length</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ae3c968efe9fb9397b5276c451d0236db" name="ae3c968efe9fb9397b5276c451d0236db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae3c968efe9fb9397b5276c451d0236db">&#9670;&#160;</a></span>length</h2>
+<a id="aab0bb6e63c6898e823ab797d15d7b483" name="aab0bb6e63c6898e823ab797d15d7b483"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab0bb6e63c6898e823ab797d15d7b483">&#9670;&#160;</a></span>pan</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float Staircase::length</td>
+          <td class="memname">float StaircaseParams::pan</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ascends toward the pan direction </p>
+
+</div>
+</div>
+<a id="abcca82b4444ee857dfd99504b8a0924d" name="abcca82b4444ee857dfd99504b8a0924d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcca82b4444ee857dfd99504b8a0924d">&#9670;&#160;</a></span>steps</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int StaircaseParams::steps</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ac42f90702818298a5734b821b95cc765" name="ac42f90702818298a5734b821b95cc765"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac42f90702818298a5734b821b95cc765">&#9670;&#160;</a></span>nodeID</h2>
+<a id="abe4a281ee48b40f2c2605c07e495cd4f" name="abe4a281ee48b40f2c2605c07e495cd4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe4a281ee48b40f2c2605c07e495cd4f">&#9670;&#160;</a></span>surfaces</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t Staircase::nodeID</td>
+          <td class="memname"><a class="el" href="struct_surface.html">Surface</a> StaircaseParams::surfaces[<a class="el" href="tools_8h.html#a1010b834d1411130a7abf69a04714449a36c9e1e834ef53adf7b618e3c0174c6b">STAIRCASE_SURFACES_COUNT</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a2796d98880366b90fd193fb7081af8d1" name="a2796d98880366b90fd193fb7081af8d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2796d98880366b90fd193fb7081af8d1">&#9670;&#160;</a></span>pan</h2>
+<a id="a9e6cc5c6e0061e587d2f0ebf4396b962" name="a9e6cc5c6e0061e587d2f0ebf4396b962"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e6cc5c6e0061e587d2f0ebf4396b962">&#9670;&#160;</a></span>width</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float Staircase::pan</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="adaaeded96ea785ffa8b6c27b86188628" name="adaaeded96ea785ffa8b6c27b86188628"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adaaeded96ea785ffa8b6c27b86188628">&#9670;&#160;</a></span>selected</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool Staircase::selected</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aedd16c291a5465417dedff35f3d79094" name="aedd16c291a5465417dedff35f3d79094"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aedd16c291a5465417dedff35f3d79094">&#9670;&#160;</a></span>steps</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t Staircase::steps</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a259e58260e7055831f4a82bcede63a16" name="a259e58260e7055831f4a82bcede63a16"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a259e58260e7055831f4a82bcede63a16">&#9670;&#160;</a></span>surfaces</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="struct_surface.html">Surface</a> Staircase::surfaces[<a class="el" href="mapobjects_8h.html#a837b9d72174df87bace72e649cb5a09aa36c9e1e834ef53adf7b618e3c0174c6b">STAIRCASE_SURFACES_COUNT</a>]</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a192657b2ac19792de26e4da36245f018" name="a192657b2ac19792de26e4da36245f018"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a192657b2ac19792de26e4da36245f018">&#9670;&#160;</a></span>width</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float Staircase::width</td>
+          <td class="memname">float StaircaseParams::width</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -259,7 +271,7 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>C:/Users/MarzacMusic/Documents/Projects/die/common/engine/<a class="el" href="mapobjects_8h_source.html">mapobjects.h</a></li>
+<li>C:/Users/MarzacMusic/Documents/Projects/die/editor/<a class="el" href="tools_8h_source.html">tools.h</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->
@@ -274,7 +286,7 @@ Public Attributes</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="struct_staircase.html">Staircase</a></li>
+    <li class="navelem"><a href="struct_staircase_params.html">StaircaseParams</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

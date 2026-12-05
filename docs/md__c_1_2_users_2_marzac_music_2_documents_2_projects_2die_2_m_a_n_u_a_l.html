@@ -149,19 +149,21 @@ Speaker</h2>
 <p>A speaker is a spatial sound source bound to a node, referencing a sound file with its own volume and a size that shapes its falloff range. Flags control its behaviour: autoplay on map load, triggering, toggling, looping, and omni (non-directional) playback.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Advanced objects</h1>
-<p>Submaps, staircases, doors and lifts are all built on top of the same nodes and walls described above: they are generated as ordinary walls (and, for submaps, a whole nested scene) at render time, but the designer edits them through their own higher-level parameters.</p>
+<p>Submaps, doors and lifts are all built on top of the same nodes and walls described above: they are generated as ordinary walls (and, for submaps, a whole nested scene) when the map is passed into a batch (see below), but the designer edits them through their own higher-level parameters.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 Submap</h2>
 <p>A submap nests a whole separate map file inside the current one, as a self-contained unit. It is anchored to a node, which becomes the submap's origin, and carries a pan (a rotation around Y) and a scale, both applied to the submap's entire content. Every node, wall, light, sprite, and so on inside the nested map is positioned relative to that origin, then rotated and scaled as a block before being merged into the parent scene. This is the main tool for reusing a piece of geometry — a room, a prop, a whole building — at multiple places, sizes and orientations without duplicating it.</p>
+<p>Submaps can nest: a submap may hold submaps of its own, and each level adds its placement to its parent's, so a grandchild follows every origin, pan and scale above it. A submap file may carry its own texture strip, or leave it out (an option when saving a submap in Waller) and use its parent's strip instead.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
-Staircase</h2>
-<p>A staircase is generated from a single node (its base) plus a handful of parameters: a pan (orientation), an overall height and length (the total rise and run), a width, and a number of steps. From these, the renderer builds the full flight automatically — one riser and one tread per step, plus side walls — evenly spaced along the run. Three surfaces can be textured separately: the riser faces (step-fall), the tread tops (step-top), and the sides of the staircase.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Door</h2>
 <p>A door is a rectangular slab anchored to a node (its hinge), with its own width, height and thickness. Its closed orientation is set by an angle, and opening rotates it by a swing amount around that hinge — currently the only supported door movement is this pivot/rotation. An animation state (pan, 0.0 = closed .. 1.0 = open) drives this rotation over a given time, shaped by an easing curve; a separate shake state plays a brief wobble, typically used as feedback when a locked door is triggered. Three surfaces can be textured independently: front, back, and the side (the edge of the slab, seen while it's swinging open). Flags mark the door as alpha-blended, currently opening, closing or shaking, and locked (which blocks opening and triggers the shake/feedback instead).</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 Lift</h2>
 <p>A lift is a flat platform anchored to a node (its rest position), with its own width, length and thickness. It travels a given distance along one axis (its travel), over a given time, shaped by an easing curve, with its current position tracked by an animation state (pan, 0.0 .. 1.0 along the travel). Three surfaces can be textured independently: top, bottom, and sides. Flags describe how it behaves once triggered: haltable (it can be stopped mid-travel), continuous (it loops back and forth automatically) or return (it does a single round trip then stops), plus runtime flags tracking whether it is currently going, returning, or halted, and whether it is locked.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+Batches</h1>
+<p>The map geometry and its rendering objects are compiled into batches: self-contained lists of nodes, walls, lights and texture strips in world space, with doors, lifts and sprites already turned into walls. Each frame, the renderer is emptied and the batches are appended to it.</p>
+<p>The consumer can pick what goes in a batch with a content mask (walls, doors, lifts, sprites, still or animated lights), from a map's own objects or from its submaps. An editor can put everything in one batch; a game can split the scene by how often it changes, and share some batches with its collisions. Passing never changes a map: the animations advance in its update.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 Lighting</h1>
 <p>The scene is lit from three independent sources, which are combined together at every shaded point.</p>
@@ -206,9 +208,12 @@ Gamma / tone curve</h2>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 Advanced tools</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
+Staircase generator</h2>
+<p>The <a class="el" href="class_tools.html" title="Generators adding selected nodes and walls to a map.">Tools</a> menu holds generators that build ordinary nodes and walls: once generated, the result is plain geometry, edited like any other walls. Generate staircase builds a flight of steps centered on the selected node (or on the top view cursor when no node is selected), from a pan (orientation), an overall height and length (the total rise and run), a width, and a number of steps: one riser per step, stepped side walls, and a back wall. Two options blend it into the room: floor around projects a floor outward from the sides, the back wall and the bottom riser, at the base; ceiling around closes the sides up to the top with extra two-sided walls standing on the steps, and projects a ceiling outward from them and from the back wall, at the top height, like stairs climbing through an opening in the upper floor; the top step then takes the ceiling texture, as the walls around it carry one ceiling surface for both sides. Five surfaces are set separately in the dialog: the riser faces (step fall), the tread tops (step top), the sides, the floor and the ceiling. The dialog stays open, so a texture picked in the texture selector goes to the surface shown in the dialog. The generated nodes and walls come out selected, ready to be moved, rotated or retextured.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
 Tags</h2>
 <p>A tag is a name/value pair stored in a shared, project-wide database. Most map objects — nodes, submaps, doors, lifts, sprites, lights, speakers, paths — carry a reference to one tag. This is not used by the renderer itself; it is a generic label designers can attach to any of these objects, with an associated free-form value. Because several objects can reference the same tag name, it also doubles as a grouping mechanism: looking up a tag by name returns every object of a given kind that carries it, which is how related objects scattered across a map — say, every light or every door belonging to the same event — can be found and acted on together.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
 Paths</h2>
 <p>A path is a named, ordered sequence of existing nodes — up to a fixed maximum per path — used as a list of waypoints. A path does not introduce new geometry of its own: it simply records an ordering over nodes that already exist for other purposes. Like other objects, a path can carry a tag, so a set of paths can be grouped and looked up together. Paths are the building block for anything that needs to move along a route or follow a sequence of points in the world. </p>
 </div></div><!-- contents -->

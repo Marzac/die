@@ -2,6 +2,8 @@ var dir_b58b3d4d1020cd5ca0f485d4f653b333 =
 [
     [ "audio.cpp", "audio_8cpp.html", "audio_8cpp" ],
     [ "audio.h", "audio_8h.html", "audio_8h" ],
+    [ "batch.cpp", "batch_8cpp.html", null ],
+    [ "batch.h", "batch_8h.html", "batch_8h" ],
     [ "colors.h", "colors_8h.html", "colors_8h" ],
     [ "drawer.cpp", "drawer_8cpp.html", "drawer_8cpp" ],
     [ "drawer.h", "drawer_8h.html", "drawer_8h" ],

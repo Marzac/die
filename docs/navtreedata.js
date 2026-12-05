@@ -39,10 +39,10 @@ var NAVTREE =
       ] ],
       [ "Advanced objects", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md10", [
         [ "Submap", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md11", null ],
-        [ "Staircase", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md12", null ],
-        [ "Door", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md13", null ],
-        [ "Lift", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md14", null ]
+        [ "Door", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md12", null ],
+        [ "Lift", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md13", null ]
       ] ],
+      [ "Batches", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md14", null ],
       [ "Lighting", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md15", [
         [ "Ambient light", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md16", null ],
         [ "Ray (directional / sun light)", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md17", null ],
@@ -57,8 +57,9 @@ var NAVTREE =
         [ "Gamma / tone curve", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md25", null ]
       ] ],
       [ "Advanced tools", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md26", [
-        [ "Tags", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md27", null ],
-        [ "Paths", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md28", null ]
+        [ "Staircase generator", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md27", null ],
+        [ "Tags", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md28", null ],
+        [ "Paths", "md__c_1_2_users_2_marzac_music_2_documents_2_projects_2die_2_m_a_n_u_a_l.html#autotoc_md29", null ]
       ] ]
     ] ],
     [ "Namespaces", "namespaces.html", [
@@ -94,11 +95,11 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "animator_2main_8cpp.html",
-"class_map.html#a4be26172f7c8cc39302ecc6e7649f5ec",
-"class_wdg_rig_editor.html#ae6b84fbbd5b4a3f969d673294527069a",
-"globals_f.html",
-"struct_door.html#a73f9c121b999c796345c9e0fee724f7b",
-"wdgsurfaceedit_8h_source.html"
+"class_main_window.html#af2572b24f327e0165fdc52953e33ccc7",
+"class_wdg_map_editor.html#a27cf3d85c2b9d952580134a2cf61d87c",
+"gamepad_8h.html#a81d70cb912c2a775daac12eb13bbf361a038af0be965d7e472086a44746e67532",
+"snap_8cpp.html",
+"tags_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
