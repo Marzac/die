@@ -346,15 +346,15 @@ private:
 
     /// \brief Per-thread column state
     typedef struct {
-        QVector3D casterPos;        ///< camera position
-        int casterColumn;           ///< frame column
-        float casterRayX;           ///< ray direction, X
-        float casterRayZ;           ///< ray direction, Z
-        float casterPC;             ///< 1 / cos(column pan), lens correction
-        float casterHorizon;        ///< horizon row
-        float casterVShift;         ///< horizon shift from the tilt, in rows
-        float casterProjectionX;    ///< see projectionX()
-        float casterProjectionY;    ///< see projectionY()
+        QVector3D viewpoint;        ///< camera position
+        int column;                 ///< frame column
+        float rayX;                 ///< ray direction, X
+        float rayZ;                 ///< ray direction, Z
+        float lensFactor;           ///< 1 / cos(column pan), lens correction factor
+        float horizon;              ///< horizon row
+        float VShift;               ///< vertical shift from tilt
+        float projectionX;          ///< see projectionX()
+        float projectionY;          ///< see projectionY()
 
         Strip vStrips[StripsMax];           ///< walls crossed by the ray
         uint16_t vStripsMap[StripsMax];     ///< vStrips indices, near to far
@@ -427,16 +427,12 @@ private:
     void allocateObjects(int noNodes, int noWalls, int noTextures, int noLights);
     /// \brief Frame buffers and panTable
     void allocateFrames(int width, int height);
+    /// \brief Glowmaps, the still lights redrawn
+    void allocateGlowmap(int size);
     /// \brief Zeroed pixel buffer, false if out of memory
     bool allocatePixelBuffer(uint32_t *& pixels, int width, int height);
     /// \brief Fill panTable
     void buildTables();
-    /// \brief Pixels per unit of tan(angle), across the columns
-    float projectionX() const;
-    /// \brief Pixels per unit of tan(angle), across the rows
-    float projectionY() const;
-    /// \brief Glowmaps, the still lights redrawn
-    void allocateGlowmap(int size);
     /// \brief Free everything
     void deallocate();
 
@@ -448,9 +444,9 @@ private:
     /// \brief Floor / ceiling sun rays, lights and glowmap
     void lightsMash();
     /// \brief World to glowmap cell coordinates
-    void sceneGetCoords(const float x, const float z, float & xs, float & zs);
+    void glowmapSceneToTexel(const float x, const float z, float & xgm, float & zgm);
     /// \brief Glowmap cell to world coordinates
-    void worldGetCoords(const float xs, const float zs, float & x, float & z);
+    void glowmapTexelToScene(const float xgm, const float zgm, float & x, float & z);
     /// \brief Draw the still or moving lights into the glowmap, on the worker pool
     void glowmapConcurrent(__m128 * gm, bool still);
     /// \brief Same, glowmap rows [z1, z2)
@@ -486,7 +482,7 @@ private:
     /// \brief Lighting terms of a surface
     static SurfaceLighting surfaceLighting(uint16_t surfaceFlags, __m128 ambient, __m128 ray, __m128 bleed, bool sunBleed);
     /// \brief Bilinear glowmap sample, at cell coordinates
-    __m128 sampleGlowmap(float glowX, float glowZ);
+    __m128 glowmapSample(float xgm, float zgm);
     /// \brief SSE flooring
     static int floorToInt(float x);
     /// \brief Index of the highest set bit (x > 0)
@@ -495,6 +491,12 @@ private:
 // Probing
     /// \brief Floor / ceiling plane of a wall side, in world space
     Cap3D capPlane(const Context & state, const Strip & strip, bool back, bool ceiling);
+
+// Public helpers
+    /// \brief Pixels per unit of tan(angle), across the columns
+    float projectionX() const;
+    /// \brief Pixels per unit of tan(angle), across the rows
+    float projectionY() const;
 
 // Config (die.ini)
     /// \brief Default settings

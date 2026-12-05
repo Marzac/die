@@ -56,7 +56,6 @@ Renderer::Renderer() :
 /*****************************************************************************/
 void Renderer::init()
 {
-// Defaults, then die.ini
     configInit();
     configLoad("die.ini");
 
@@ -73,14 +72,12 @@ void Renderer::init()
     floorRay = 0x00FFFFFF;
     ceilingRay = 0x00FFFFFF;
 
-// Write die.ini back, with the missing keys
     configSave("die.ini");
 }
 
 /*****************************************************************************/
 void Renderer::allocateObjects(int noNodes, int noWalls, int noTextures, int noLights)
 {
-// Empty pools first: a failed allocation leaves the remaining ones empty
     nodesAllocated = 0;
     wallsAllocated = 0;
     texturesAllocated = 0;
@@ -99,11 +96,14 @@ void Renderer::allocateObjects(int noNodes, int noWalls, int noTextures, int noL
 
     if (!(nodes = new (std::nothrow) Node[noNodes]())) return;
     nodesAllocated = noNodes;
+
     if (!(walls = new (std::nothrow) Wall[noWalls]())) return;
     if (!(segments = new (std::nothrow) Segment[noWalls])) return;
     wallsAllocated = noWalls;
+
     if (!(textures = new (std::nothrow) Texture[noTextures])) return;
     texturesAllocated = noTextures;
+
     if (!(lights = new (std::nothrow) Light[noLights])) return;
     lightsAllocated = noLights;
 
@@ -132,6 +132,26 @@ void Renderer::allocateFrames(int width, int height)
     framesAllocated = true;
 }
 
+void Renderer::allocateGlowmap(int size)
+{
+    glowmapReso = 0;
+    delete[] glowmap; glowmap = nullptr;
+    delete[] glowmapStill; glowmapStill = nullptr;
+
+    if (!(glowmap = new (std::nothrow) __m128[size * size])) return;
+    if (!(glowmapStill = new (std::nothrow) __m128[size * size])) {
+        delete[] glowmap; glowmap = nullptr;
+        return;
+    }
+
+    memset(glowmap, 0, size * size * sizeof(__m128));
+    memset(glowmapStill, 0, size * size * sizeof(__m128));
+    glowmapReso = size;
+
+// Still lights must be drawn again
+    flags |= Renderer::FLAG_GLOWMAP_REBUILD;
+}
+
 /*****************************************************************************/
 bool Renderer::allocatePixelBuffer(uint32_t *& pixels, int width, int height)
 {
@@ -156,38 +176,14 @@ void Renderer::buildTables()
     }
 }
 
-float Renderer::projectionX() const
+inline float Renderer::projectionX() const
 {
     return 0.5f * frameResoX / tanf(fovAngle * D2R * 0.5f);
 }
 
-float Renderer::projectionY() const
+inline float Renderer::projectionY() const
 {
-// Should be 0.5f * frameResoY like projectionX, left out for the look
-    return frameResoY / tanf(fovAngle * D2R * 0.5f);
-}
-
-/*****************************************************************************/
-void Renderer::allocateGlowmap(int size)
-{
-    glowmapReso = 0;
-    delete[] glowmap;
-    delete[] glowmapStill;
-    glowmap = nullptr;
-    glowmapStill = nullptr;
-    if (!(glowmap = new (std::nothrow) __m128[size * size])) return;
-    if (!(glowmapStill = new (std::nothrow) __m128[size * size])) {
-        delete[] glowmap;
-        glowmap = nullptr;
-        return;
-    }
-// Both maps start black: the dynamic one is only rewritten inside the dirty boxes
-    memset(glowmap, 0, size * size * sizeof(__m128));
-    memset(glowmapStill, 0, size * size * sizeof(__m128));
-    glowmapReso = size;
-
-// The still lights must be drawn again into the new maps
-    flags |= Renderer::FLAG_GLOWMAP_REBUILD;
+    return frameResoY / tanf(fovAngle * D2R * 0.5f); // Should have a 0.5f coefficient
 }
 
 /*****************************************************************************/
@@ -418,19 +414,20 @@ void Renderer::wallsMash()
 /*****************************************************************************/
 void Renderer::lightsMash()
 {
-// Glowmap scale: fixed area centered at the origin
     glowmapScale = glowmapReso / glowmapArea;
     glowmapInvScale = 1.0f / glowmapScale;
 
-// Sun rays on floors and ceilings
+// Influence of sun rays on floors and ceilings
     uint8_t kFloor = (uint8_t)(std::clamp(sunRayDirection.y() * sunRayStrength, 0.0f, 1.0f) * 255.0f);
     floorRay = colorsScaleSSE4(sunRayColor, (uint16_t)kFloor << 8);
     uint8_t kCeil = (uint8_t)(std::clamp(-sunRayDirection.y() * sunRayStrength, 0.0f, 1.0f) * 255.0f);
     ceilingRay = colorsScaleSSE4(sunRayColor, (uint16_t)kCeil << 8);
 
-// Lights: moving ones mark the glowmap cells they reach as dirty
+// Compute environment light colors
     sunAmbientArgb = unpackColorToVectorScaledSSE4(sunAmbient, sunAmbientStrength);
     sunRayColorArgb = unpackColorToVectorScaledSSE4(sunRayColor, sunRayStrength);
+
+// Compute lights rendering cells
     QList<BoundingBox> dirtyBoxes;
     for (int j = 0; j < lightsCount; j++) {
         Light & l = lights[j];
@@ -442,8 +439,8 @@ void Renderer::lightsMash()
     // Glowmap cells within reach
         float radius = l.falloff;
         float sMinX, sMinZ, sMaxX, sMaxZ;
-        sceneGetCoords(l.x - radius, l.z - radius, sMinX, sMinZ);
-        sceneGetCoords(l.x + radius, l.z + radius, sMaxX, sMaxZ);
+        glowmapSceneToTexel(l.x - radius, l.z - radius, sMinX, sMinZ);
+        glowmapSceneToTexel(l.x + radius, l.z + radius, sMaxX, sMaxZ);
         l.boundingBox.beginX = std::clamp((int)sMinX, 0, glowmapReso);
         l.boundingBox.endX = std::clamp((int)sMaxX, 0, glowmapReso);
         l.boundingBox.beginZ = std::clamp((int)sMinZ, 0, glowmapReso);
@@ -481,18 +478,40 @@ void Renderer::lightsMash()
 }
 
 /*****************************************************************************/
-inline void Renderer::sceneGetCoords(const float x, const float z, float & xs, float & zs)
+inline void Renderer::glowmapSceneToTexel(const float x, const float z, float & xgm, float & zgm)
 {
-    xs = x * glowmapScale + glowmapReso * 0.5f;
-    zs = z * glowmapScale + glowmapReso * 0.5f;
+    xgm = x * glowmapScale + glowmapReso * 0.5f;
+    zgm = z * glowmapScale + glowmapReso * 0.5f;
 }
 
-inline void Renderer::worldGetCoords(const float xs, const float zs, float & x, float & z)
+inline void Renderer::glowmapTexelToScene(const float xgm, const float zgm, float & x, float & z)
 {
-    x = (xs - glowmapReso * 0.5f) * glowmapInvScale;
-    z = (zs - glowmapReso * 0.5f) * glowmapInvScale;
+    x = (xgm - glowmapReso * 0.5f) * glowmapInvScale;
+    z = (zgm - glowmapReso * 0.5f) * glowmapInvScale;
 }
 
+inline __m128 Renderer::glowmapSample(float xgm, float zgm)
+{
+    int cMask = glowmapReso - 1;
+
+    int x0 = ((int) xgm) & cMask;
+    int z0 = ((int) zgm) & cMask;
+    int x1 = std::min(x0 + 1, cMask);
+    int z1 = std::min(z0 + 1, cMask);
+
+    __m128 fx = _mm_set1_ps(xgm - x0);
+    __m128 fz = _mm_set1_ps(zgm - z0);
+
+    __m128 A = glowmap[z0 * glowmapReso + x0];
+    __m128 B = glowmap[z0 * glowmapReso + x1];
+    __m128 AB = _mm_add_ps(A, _mm_mul_ps(_mm_sub_ps(B, A), fx));
+
+    __m128 C = glowmap[z1 * glowmapReso + x0];
+    __m128 D = glowmap[z1 * glowmapReso + x1];
+    __m128 CD = _mm_add_ps(C, _mm_mul_ps(_mm_sub_ps(D, C), fx));
+
+    return _mm_add_ps(AB, _mm_mul_ps(_mm_sub_ps(CD, AB), fz));
+}
 /*****************************************************************************/
 void Renderer::glowmapConcurrent(__m128 * gm, bool still)
 {
@@ -536,7 +555,8 @@ void Renderer::glowmapChunk(__m128 * gm, bool still, int z1, int z2)
             __m128 * row = &gm[cellZ * glowmapReso];
             for (int cellX = l.boundingBox.beginX; cellX < l.boundingBox.endX; cellX++) {
                 float x, z;
-                worldGetCoords(cellX, cellZ, x, z);
+                glowmapTexelToScene(cellX, cellZ, x, z);
+
                 float toLightX = l.x - x;
                 float toLightZ = l.z - z;
 
@@ -596,23 +616,23 @@ void Renderer::renderChunk(Context & state, int x1, int x2)
     const float angle = fovAngle * D2R;
 
 // Horizon row, shifted by the tilt by at most half the frame height
-    state.casterVShift = frameResoY * viewPoint.tilt / angle;
-    state.casterVShift = std::clamp(state.casterVShift, -0.5f * frameResoY, 0.5f * frameResoY);
-    state.casterHorizon = frameResoY * 0.5f + state.casterVShift;
-    state.casterProjectionX = projectionX();
-    state.casterProjectionY = projectionY();
-    state.casterPos = viewPoint.pos + viewPoint.offset;
+    state.VShift = frameResoY * viewPoint.tilt / angle;
+    state.VShift = std::clamp(state.VShift, -0.5f * frameResoY, 0.5f * frameResoY);
+    state.horizon = frameResoY * 0.5f + state.VShift;
+    state.projectionX = projectionX();
+    state.projectionY = projectionY();
+    state.viewpoint = viewPoint.pos + viewPoint.offset;
 
-    for (state.casterColumn = x1; state.casterColumn < x2; state.casterColumn++) {
-        float pan = panTable[state.casterColumn];
-        state.casterRayX = cosf(pan + viewPoint.pan);
-        state.casterRayZ = sinf(pan + viewPoint.pan);
-        state.casterPC = 1.0f / cosf(pan);
+    for (state.column = x1; state.column < x2; state.column++) {
+        float pan = panTable[state.column];
+        state.rayX = cosf(pan + viewPoint.pan);
+        state.rayZ = sinf(pan + viewPoint.pan);
+        state.lensFactor = 1.0f / cosf(pan);
         castStrips(state);
 
     // Camera floor and ceiling along this ray
-        Cap2D ceiling = {levels.ceiling.h0, levels.ceiling.gx * state.casterRayX + levels.ceiling.gz * state.casterRayZ};
-        Cap2D floor = {levels.floor.h0, levels.floor.gx * state.casterRayX + levels.floor.gz * state.casterRayZ};
+        Cap2D ceiling = {levels.ceiling.h0, levels.ceiling.gx * state.rayX + levels.ceiling.gz * state.rayZ};
+        Cap2D floor = {levels.floor.h0, levels.floor.gx * state.rayX + levels.floor.gz * state.rayZ};
 
     // The rays start between the camera floor and ceiling, the height limits under them
         CapLink ceilingOrigin = {{HeightMax, 0.0f}, NULL};
@@ -637,13 +657,13 @@ void Renderer::renderChunk(Context & state, int x1, int x2)
 void Renderer::castStrips(Context & state)
 {
     state.vStripsCount = 0;
-    float casterX = state.casterPos.x();
-    float casterY = state.casterPos.y();
-    float casterZ = state.casterPos.z();
+    float casterX = state.viewpoint.x();
+    float casterY = state.viewpoint.y();
+    float casterZ = state.viewpoint.z();
 
 // 1 / ray, large for a ray along an axis
-    float invRayX = state.casterRayX != 0.0f ? 1.0f / state.casterRayX : 32768.0f;
-    float invRayZ = state.casterRayZ != 0.0f ? 1.0f / state.casterRayZ : 32768.0f;
+    float invRayX = state.rayX != 0.0f ? 1.0f / state.rayX : 32768.0f;
+    float invRayZ = state.rayZ != 0.0f ? 1.0f / state.rayZ : 32768.0f;
 
     for (int i = 0; i < wallsCount; i++) {
         Segment & s = segments[i];
@@ -651,8 +671,8 @@ void Renderer::castStrips(Context & state)
         float k = 0.0f;
 
     // Hit: k along the wall, dist along the ray, solved on the ray's major axis
-        if (state.casterRayX * state.casterRayX > state.casterRayZ * state.casterRayZ) {
-            float ratio = state.casterRayZ * invRayX;
+        if (state.rayX * state.rayX > state.rayZ * state.rayZ) {
+            float ratio = state.rayZ * invRayX;
             float delta = s.deltaX * ratio - s.deltaZ;
             if (delta == 0.0f) continue;
             float kd = (s.beginZ - casterZ) - (s.beginX - casterX) * ratio;
@@ -662,7 +682,7 @@ void Renderer::castStrips(Context & state)
             dist = ((s.beginX - casterX) + k * s.deltaX) * invRayX;
 
         }else{
-            float ratio = state.casterRayX * invRayZ;
+            float ratio = state.rayX * invRayZ;
             float delta = s.deltaZ * ratio - s.deltaX;
             if (delta == 0.0f) continue;
             float kd = (s.beginX - casterX) - (s.beginZ - casterZ) * ratio;
@@ -678,17 +698,18 @@ void Renderer::castStrips(Context & state)
 
     // Wall heights at the hit
         Wall & w = walls[i];
-        float rowsPerUnit = (state.casterPC * state.casterProjectionY) / dist;
+        float rowsPerUnit = (state.lensFactor * state.projectionY) / dist;
         float bot1 = nodes[w.nodeID1].pos.y();
         float bot2 = nodes[w.nodeID2].pos.y();
         float bot = bot1 + (bot2 - bot1) * k;
-        float top = bot + w.height - fmaxf(w.slant, 0.0f) + w.slant * k;
+        float height = w.height - fmaxf(w.slant, 0.0f);
+        float top = bot + height + w.slant * k;
 
     // Rows, AO gradient ends, heights and texture coordinates
         Strip & strip = state.vStrips[state.vStripsCount];
         strip.k = k;
-        strip.yTop = state.casterHorizon - (top - casterY) * rowsPerUnit;
-        strip.yBot = state.casterHorizon - (bot - casterY) * rowsPerUnit;
+        strip.yTop = state.horizon - (top - casterY) * rowsPerUnit;
+        strip.yBot = state.horizon - (bot - casterY) * rowsPerUnit;
         strip.yNoclipTop = strip.yTop;
         strip.yNoclipBot = strip.yBot;
         strip.yDarkenTop = strip.yTop + occlusionLength * rowsPerUnit;
@@ -700,7 +721,7 @@ void Renderer::castStrips(Context & state)
         strip.u = k * s.length;
         strip.dist = dist;
         strip.wallId = i;
-        strip.back = (state.casterRayX * s.deltaZ - state.casterRayZ * s.deltaX) > 0.0f;
+        strip.back = (state.rayX * s.deltaZ - state.rayZ * s.deltaX) > 0.0f;
 
     // Translate the wall flags into strip flags
         strip.flags = VSTRIP_FLAG_FREE;
@@ -744,7 +765,7 @@ void Renderer::castStrips(Context & state)
 void Renderer::renderVertical(Context & state, int depth, Aperture ap)
 {
     if (ap.yTop >= ap.yBot) return;
-    float casterY = state.casterPos.y();
+    float casterY = state.viewpoint.y();
 
 // Move a cap 2 Epsilon past its plane when the camera is on its hidden side
     auto nudgeUp = [&](Cap2D & cap) {if (cap.h0 > casterY) cap.h0 += 2.0f * Epsilon;};
@@ -874,8 +895,8 @@ Renderer::Cap2D Renderer::capFloorHeight(const Context & state, const Strip & st
     float rise = (nodes[w.nodeID2].pos.y() - nodes[w.nodeID1].pos.y()) * s.invLen;
     float drop = (back ? w.floorBackDrop : w.floorFrontDrop) * 0x1p-3;
     if (back != strip.back) drop = -drop;
-    float along = (state.casterRayX * s.deltaX + state.casterRayZ * s.deltaZ) * s.invLen;
-    float across = fabsf(state.casterRayX * s.deltaZ - state.casterRayZ * s.deltaX) * s.invLen;
+    float along = (state.rayX * s.deltaX + state.rayZ * s.deltaZ) * s.invLen;
+    float across = fabsf(state.rayX * s.deltaZ - state.rayZ * s.deltaX) * s.invLen;
 
 // Through the bottom edge at the hit distance
     Cap2D cap;
@@ -893,8 +914,8 @@ Renderer::Cap2D Renderer::capCeilingHeight(const Context & state, const Strip & 
     float rise = (nodes[w.nodeID2].pos.y() - nodes[w.nodeID1].pos.y() + w.slant) * s.invLen;
     float drop = (back ? w.ceilingBackDrop : w.ceilingFrontDrop) * 0x1p-3;
     if (back != strip.back) drop = -drop;
-    float along = (state.casterRayX * s.deltaX + state.casterRayZ * s.deltaZ) * s.invLen;
-    float across = fabsf(state.casterRayX * s.deltaZ - state.casterRayZ * s.deltaX) * s.invLen;
+    float along = (state.rayX * s.deltaX + state.rayZ * s.deltaZ) * s.invLen;
+    float across = fabsf(state.rayX * s.deltaZ - state.rayZ * s.deltaX) * s.invLen;
 
 // Through the top edge at the hit distance
     Cap2D cap;
@@ -934,7 +955,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
     Cap2D cap = (sID == WALL_SURFACE_FLOOR) ? capFloorHeight(state, strip, strip.back)
                                           : capCeilingHeight(state, strip, strip.back);
     float slope = cap.slope;
-    float heightAbove = state.casterPos.y() - cap.h0;
+    float heightAbove = state.viewpoint.y() - cap.h0;
     bool below = heightAbove > 0.0f;
 
 // Far to near: down from scanTop when the camera is above the plane, up from scanBot - 1 otherwise
@@ -952,19 +973,19 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
     float vScale = s.scaleY * sizeScale;
 
 // Level 0 texel along the ray: u = uOrigin0 + uRay0 * adjacent
-    float uOrigin0 = (state.casterPos.x() + w.offset.x() + s.shiftX) * uScale;
-    float vOrigin0 = (state.casterPos.z() + w.offset.z() + s.shiftY) * vScale;
-    float uRay0 = state.casterRayX * uScale;
-    float vRay0 = state.casterRayZ * vScale;
+    float uOrigin0 = (state.viewpoint.x() + w.offset.x() + s.shiftX) * uScale;
+    float vOrigin0 = (state.viewpoint.z() + w.offset.z() + s.shiftY) * vScale;
+    float uRay0 = state.rayX * uScale;
+    float vRay0 = state.rayZ * vScale;
 
 // Ray distance per row: adjacent = opposite / denom, denom being linear in y
 // Rays go through the row bottom edge, matching the (int) truncation of the wall strips
-    float opposite = heightAbove * state.casterPC;
+    float opposite = heightAbove * state.lensFactor;
     if (opposite == 0.0f) return;
 
-    float slopePC = slope * state.casterPC;
-    float invProj = 1.0f / state.casterProjectionY;
-    float denomStart = (yStart + 1.0f - state.casterHorizon) * invProj + slopePC;
+    float slopePC = slope * state.lensFactor;
+    float invProj = 1.0f / state.projectionY;
+    float denomStart = (yStart + 1.0f - state.horizon) * invProj + slopePC;
     float denomInc = yInc * invProj;
 
 // Distances shrink along the rows: skip the leading ones beyond the far plane
@@ -977,9 +998,9 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
 
 // Glowmap coordinates along the ray: origin + ray * adjacent
     float glowOriginX, glowOriginZ;
-    sceneGetCoords(state.casterPos.x(), state.casterPos.z(), glowOriginX, glowOriginZ);
-    float glowRayX = state.casterRayX * glowmapScale;
-    float glowRayZ = state.casterRayZ * glowmapScale;
+    glowmapSceneToTexel(state.viewpoint.x(), state.viewpoint.z(), glowOriginX, glowOriginZ);
+    float glowRayX = state.rayX * glowmapScale;
+    float glowRayZ = state.rayZ * glowmapScale;
 
     bool noFog = s.flags & SURFACE_FLAG_NO_FOG;
 
@@ -1005,7 +1026,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
     if (!occlusion) yAoEnd = yStart;
     else if (adjacentAoEnd <= 0.0f) yAoEnd = yEnd;
     else {
-        float yTarget = state.casterHorizon - 1.0f + state.casterProjectionY * (opposite / adjacentAoEnd - slopePC);
+        float yTarget = state.horizon - 1.0f + state.projectionY * (opposite / adjacentAoEnd - slopePC);
         int yAoEndRaw = (int)yTarget;
         yAoEnd = below ? std::clamp(yAoEndRaw, yStart, yEnd)
                        : std::clamp(yAoEndRaw, yEnd, yStart);
@@ -1014,7 +1035,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
 // Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
     int mmMax = (flags & Renderer::FLAG_MIPMAPPING) ? t.mmLevels - 1 : 0;
 // Bias applied to the rates, so the level ends in setLevel match
-    float mmRate = SurfaceMipmapScale * std::max(fabsf(uScale), fabsf(vScale)) / (state.casterPC * state.casterProjectionX);
+    float mmRate = SurfaceMipmapScale * std::max(fabsf(uScale), fabsf(vScale)) / (state.lensFactor * state.projectionX);
     float mmRateAlong = SurfaceMipmapScale * std::max(fabsf(uRay0), fabsf(vRay0)) * invProj / fabsf(opposite);
 
     auto levelAt = [&](float adjacent) -> int {
@@ -1039,12 +1060,12 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
     // Where the level ends, then to a row as for the AO boundary
         float threshold = (float) (1 << (newLevel - 1));
         float adjacent = std::min(threshold / mmRate, sqrtf(threshold / mmRateAlong));
-        float yTarget = state.casterHorizon - 1.0f + state.casterProjectionY * (opposite / adjacent - slopePC);
+        float yTarget = state.horizon - 1.0f + state.projectionY * (opposite / adjacent - slopePC);
         int yLevelEndRaw = (int) std::clamp(yTarget, -2.0f, frameResoY + 1.0f);
         yLevelEnd = below ? std::clamp(yLevelEndRaw, yFrom, yEnd) : std::clamp(yLevelEndRaw, yEnd, yFrom);
     };
 
-    uint32_t * ptr32 = &frame[state.casterColumn + frameResoX * yFar];
+    uint32_t * ptr32 = &frame[state.column + frameResoX * yFar];
 
     bool applyFog = (fogFlags & FOG_FLAG_ENABLE) && !noFog;
     auto renderZones = [&](auto noGlowTag, auto applyFogTag) {
@@ -1059,7 +1080,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
             } else {
                 float glowX = glowOriginX + glowRayX * adjacent;
                 float glowZ = glowOriginZ + glowRayZ * adjacent;
-                return sampleGlowmap(glowX, glowZ);
+                return glowmapSample(glowX, glowZ);
             }
         };
 
@@ -1182,7 +1203,7 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
     if (scanBot == scanTop) return;
 
 // Wall picking
-    if (clickRegistered && (clickX == state.casterColumn)) {
+    if (clickRegistered && (clickX == state.column)) {
         if (clickY >= scanTop && clickY < scanBot) {
             clickWallID = strip.wallId;
             clickRegistered = false;
@@ -1231,11 +1252,11 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
         float wallX = seg.beginX + strip.k * seg.deltaX;
         float wallZ = seg.beginZ + strip.k * seg.deltaZ;
         float glowX, glowZ;
-        sceneGetCoords(wallX, wallZ, glowX, glowZ);
+        glowmapSceneToTexel(wallX, wallZ, glowX, glowZ);
         float glowSide = strip.back ? -GlowSampleDistance : GlowSampleDistance;
         glowX += seg.deltaZ * seg.invLen * glowSide;
         glowZ -= seg.deltaX * seg.invLen * glowSide;
-        glowLocal = sampleGlowmap(glowX, glowZ);
+        glowLocal = glowmapSample(glowX, glowZ);
     }
     __m128 light = _mm_add_ps(env, glowLocal);
     __m128 bleedLight = _mm_add_ps(glowLocal, sl.bleedEnv);
@@ -1246,9 +1267,9 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
     int level = 0;
     if (flags & Renderer::FLAG_MIPMAPPING) {
         const Segment & seg = segments[strip.wallId];
-        float incidence = fabsf(state.casterRayX * seg.deltaZ - state.casterRayZ * seg.deltaX) * seg.invLen;
+        float incidence = fabsf(state.rayX * seg.deltaZ - state.rayZ * seg.deltaX) * seg.invLen;
         float rowRate = fabsf((float) vStep) * 0x1p-16f;
-        float colRate = strip.dist * fabsf(uScale) / (state.casterPC * state.casterPC * state.casterProjectionX * std::max(incidence, 0x1p-20f));
+        float colRate = strip.dist * fabsf(uScale) / (state.lensFactor * state.lensFactor * state.projectionX * std::max(incidence, 0x1p-20f));
         float rate = std::max(rowRate, colRate);
         if (rate >= 1.0f)
             level = std::min(highestBit((uint32_t) std::min(rate, 0x1p30f)) + 1, t.mmLevels - 1);
@@ -1262,7 +1283,7 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
     uint32_t * tex = &t.pixels[t.mmOffsets[level] + s.id * (t.block >> (2 * level))];
     tex = &tex[(u & mask) * (t.size >> level)];
 
-    uint32_t * ptr32 = &frame[state.casterColumn + frameResoX * scanTop];
+    uint32_t * ptr32 = &frame[state.column + frameResoX * scanTop];
 
     if (s.flags & SURFACE_FLAG_ALPHA) {
     // Alpha masked: key color texels skipped, no AO
@@ -1354,28 +1375,6 @@ Renderer::SurfaceLighting Renderer::surfaceLighting(uint16_t surfaceFlags, __m12
     return l;
 }
 
-/*****************************************************************************/
-inline __m128 Renderer::sampleGlowmap(float glowX, float glowZ)
-{
-// Bilinear, wrapping at the map edges
-    int x0 = ((int) glowX) & (glowmapReso - 1);
-    int z0 = ((int) glowZ) & (glowmapReso - 1);
-    int x1 = (x0 + 1) & (glowmapReso - 1);
-    int z1 = (z0 + 1) & (glowmapReso - 1);
-
-    __m128 fx = _mm_set1_ps(glowX - x0);
-    __m128 fz = _mm_set1_ps(glowZ - z0);
-
-    __m128 A = glowmap[z0 * glowmapReso + x0];
-    __m128 B = glowmap[z0 * glowmapReso + x1];
-    __m128 AB = _mm_add_ps(A, _mm_mul_ps(_mm_sub_ps(B, A), fx));
-
-    __m128 C = glowmap[z1 * glowmapReso + x0];
-    __m128 D = glowmap[z1 * glowmapReso + x1];
-    __m128 CD = _mm_add_ps(C, _mm_mul_ps(_mm_sub_ps(D, C), fx));
-
-    return _mm_add_ps(AB, _mm_mul_ps(_mm_sub_ps(CD, AB), fz));
-}
 
 /*****************************************************************************/
 inline int Renderer::floorToInt(float x)
@@ -1400,13 +1399,13 @@ Renderer::Levels Renderer::probeLevels(const QVector3D & pos, float pan)
 {
 // One ray with unit projection: only the heights and distances matter
     Context & state = probeState;
-    state.casterPos = pos;
-    state.casterRayX = cosf(pan);
-    state.casterRayZ = sinf(pan);
-    state.casterPC = 1.0f;
-    state.casterProjectionX = 1.0f;
-    state.casterProjectionY = 1.0f;
-    state.casterHorizon = 0.0f;
+    state.viewpoint = pos;
+    state.rayX = cosf(pan);
+    state.rayZ = sinf(pan);
+    state.lensFactor = 1.0f;
+    state.projectionX = 1.0f;
+    state.projectionY = 1.0f;
+    state.horizon = 0.0f;
     castStrips(state);
 
 // Walk from the furthest wall to the closest, a wall hides the planes it crosses
@@ -1417,7 +1416,7 @@ Renderer::Levels Renderer::probeLevels(const QVector3D & pos, float pan)
         const Strip & strip = state.vStrips[state.vStripsMap[depth]];
         for (int i = foundCount - 1; i >= 0; i--) {
             const Cap3D & plane = found[i];
-            float h = plane.h0 + strip.dist * (plane.gx * state.casterRayX + plane.gz * state.casterRayZ);
+            float h = plane.h0 + strip.dist * (plane.gx * state.rayX + plane.gz * state.rayZ);
             if (h >= strip.hBot - Epsilon && h <= strip.hTop + Epsilon)
                 found[i] = found[--foundCount];
         }
