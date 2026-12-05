@@ -661,40 +661,40 @@ void Renderer::castStrips(Context & state)
     float casterY = state.viewpoint.y();
     float casterZ = state.viewpoint.z();
 
-// 1 / ray, large for a ray along an axis
-    float invRayX = state.rayX != 0.0f ? 1.0f / state.rayX : 32768.0f;
-    float invRayZ = state.rayZ != 0.0f ? 1.0f / state.rayZ : 32768.0f;
+// Solve intersections on the major axis
+    bool xMajor = fabsf(state.rayX) > fabsf(state.rayZ);
+    float invMajor = 1.0f / (xMajor ? state.rayX : state.rayZ);
+    float nx = xMajor ? state.rayZ * invMajor : -1.0f;
+    float nz = xMajor ? -1.0f : state.rayX * invMajor;
+    float mx = xMajor ? invMajor : 0.0f;
+    float mz = xMajor ? 0.0f : invMajor;
 
-    for (int i = 0; i < wallsCount; i++) {
-        Segment & s = segments[i];
-        float dist = 0.0f;
-        float k = 0.0f;
+// Locals: the strip stores could alias these members and force reloads
+    const Segment * segs = segments;
+    const int count = wallsCount;
+    const float distNear = fovDistanceNear;
+    const float distFar = fovDistanceFar;
+    const float aoLength = occlusionLength;
 
-    // Hit: k along the wall, dist along the ray, solved on the ray's major axis
-        if (state.rayX * state.rayX > state.rayZ * state.rayZ) {
-            float ratio = state.rayZ * invRayX;
-            float delta = s.deltaX * ratio - s.deltaZ;
-            if (delta == 0.0f) continue;
-            float kd = (s.beginZ - casterZ) - (s.beginX - casterX) * ratio;
-            if (delta > 0.0f) {if (kd < 0.0f || kd > delta) continue;}
-            else {if (kd > 0.0f || kd < delta) continue;}
-            k = kd / delta;
-            dist = ((s.beginX - casterX) + k * s.deltaX) * invRayX;
+    for (int i = 0; i < count; i++) {
+        const Segment & s = segs[i];
 
-        }else{
-            float ratio = state.rayX * invRayZ;
-            float delta = s.deltaZ * ratio - s.deltaX;
-            if (delta == 0.0f) continue;
-            float kd = (s.beginX - casterX) - (s.beginZ - casterZ) * ratio;
-            if (delta > 0.0f) {if (kd < 0.0f || kd > delta) continue;}
-            else {if (kd > 0.0f || kd < delta) continue;}
-            k = kd / delta;
-            dist = ((s.beginZ - casterZ) + k * s.deltaZ) * invRayZ;
-        }
+    // Hit: k along the wall, dist along the ray
+        float ox = s.beginX - casterX;
+        float oz = s.beginZ - casterZ;
+        float delta = s.deltaX * nx + s.deltaZ * nz;
+        float kd = -(ox * nx + oz * nz);
+
+    // k = kd / delta
+        float t = kd * delta;
+        if (t < 0.0f || t > delta * delta) continue;
+        if (delta == 0.0f) continue;
+        float k = kd / delta;
 
     // Within the clip distances
-        if (dist < fovDistanceNear) continue;
-        if (dist > fovDistanceFar) continue;
+        float dist = (ox + k * s.deltaX) * mx + (oz + k * s.deltaZ) * mz;
+        if (dist < distNear) continue;
+        if (dist > distFar) continue;
 
     // Strips full: the remaining walls are dropped
         if (state.vStripsCount == StripsMax) break;
@@ -715,8 +715,8 @@ void Renderer::castStrips(Context & state)
         strip.yBot = state.horizon - (bot - casterY) * rowsPerUnit;
         strip.yNoclipTop = strip.yTop;
         strip.yNoclipBot = strip.yBot;
-        strip.yDarkenTop = strip.yTop + occlusionLength * rowsPerUnit;
-        strip.yDarkenBot = strip.yBot - occlusionLength * rowsPerUnit;
+        strip.yDarkenTop = strip.yTop + aoLength * rowsPerUnit;
+        strip.yDarkenBot = strip.yBot - aoLength * rowsPerUnit;
         strip.hTop = top;
         strip.hBot = bot;
         strip.vTop = top - bot;
