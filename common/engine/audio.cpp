@@ -10,6 +10,7 @@
 */
 
 #include "audio.h"
+#include "primitives.h"
 
 #include <QUrl>
 #include <QMediaDevices>
@@ -46,7 +47,7 @@ void Audio::init()
     audioEngine->setOutputDevice(info);
     audioEngine->setRoomEffectsEnabled(false);
     audioEngine->setMasterVolume(1.0f);
-    audioEngine->setDistanceScale(QAudioEngine::DistanceScaleMeter / 8.0f);
+    audioEngine->setDistanceScale(QAudioEngine::DistanceScaleMeter / MTU);
     audioEngine->start();
 
     audioListener = new QAudioListener(audioEngine);

@@ -23,6 +23,7 @@
 #include "dlgstaircase.h"
 #include "tools.h"
 #include "buildinfo.h"
+#include "globals.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -377,7 +378,7 @@ void MainWindow::resolveWallPick()
 void MainWindow::timerRender_tick()
 {
     walker.update();
-    editor.editedMap->update();
+    editor.editedMap->update(dt);
     editor.env.pass();
     editor.editedMap->pass(editor.viewPoint.pos);
 

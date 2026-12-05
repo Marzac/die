@@ -66,7 +66,8 @@ public:
     void terminate();
 
     /// \brief Animate the doors, the lifts and the lights, submaps included
-    void update();
+    /// \param dt duration of the frame in seconds
+    void update(float dt);
 
     /**
         \brief Save the map to a file
@@ -195,9 +196,9 @@ private:
     void passSprites(Batch & batch, int texture, const QVector3D & camPos);
     void passLights(Batch & batch, uint16_t contents);
 
-    void updateAllDoors();
-    void updateAllLifts();
-    void updateAllLights();
+    void updateAllDoors(float dt);
+    void updateAllLifts(float dt);
+    void updateAllLights(float dt);
 
     bool loadSubmaps();
     bool loadSounds();

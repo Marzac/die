@@ -11,7 +11,6 @@
 
 #include "map.h"
 
-#include "globals.h"
 #include "renderer.h"
 #include "audio.h"
 #include "easings.h"
@@ -110,18 +109,18 @@ void Map::clearObjects()
 }
 
 /*****************************************************************************/
-void Map::update()
+void Map::update(float dt)
 {
-    updateAllDoors();
-    updateAllLifts();
-    updateAllLights();
+    updateAllDoors(dt);
+    updateAllLifts(dt);
+    updateAllLights(dt);
 
 // Propagate to the submaps
     for (int i = 0; i < maps.count(); i++)
-        maps[i].update();
+        maps[i].update(dt);
 }
 
-void Map::updateAllDoors()
+void Map::updateAllDoors(float dt)
 {
     for (int i = 0; i < doors.count(); i++) {
         Door & d = doors[i];
@@ -151,7 +150,7 @@ void Map::updateAllDoors()
     }
 }
 
-void Map::updateAllLifts()
+void Map::updateAllLifts(float dt)
 {
     for (int i = 0; i < lifts.count(); i++) {
         Lift & l = lifts[i];
@@ -593,7 +592,7 @@ void Map::passLights(Batch & batch, uint16_t contents)
     }
 }
 
-void Map::updateAllLights()
+void Map::updateAllLights(float dt)
 {
     for (Light & l : lights) {
         if (!(l.flags & LIGHT_FLAG_ENABLE)) continue;
