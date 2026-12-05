@@ -34,6 +34,9 @@
 Renderer renderer;
 WorkerPool renderWorkers;
 
+// 2^-SurfaceMipmapBias, computed once (exp2f is not constexpr in C++17)
+static const float SurfaceMipmapScale = exp2f(-Renderer::SurfaceMipmapBias);
+
 /*****************************************************************************/
 Renderer::Renderer() :
     flags(FLAGS_DEFAULT),
@@ -1010,8 +1013,9 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
 
 // Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
     int mmMax = (flags & Renderer::FLAG_MIPMAPPING) ? t.mmLevels - 1 : 0;
-    float mmRate = std::max(fabsf(uScale), fabsf(vScale)) / (state.casterPC * state.casterProjectionX);
-    float mmRateAlong = std::max(fabsf(uRay0), fabsf(vRay0)) * invProj / fabsf(opposite);
+// Bias applied to the rates, so the level ends in setLevel match
+    float mmRate = SurfaceMipmapScale * std::max(fabsf(uScale), fabsf(vScale)) / (state.casterPC * state.casterProjectionX);
+    float mmRateAlong = SurfaceMipmapScale * std::max(fabsf(uRay0), fabsf(vRay0)) * invProj / fabsf(opposite);
 
     auto levelAt = [&](float adjacent) -> int {
         float rate = std::max(adjacent * mmRate, adjacent * adjacent * mmRateAlong);

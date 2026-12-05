@@ -54,6 +54,9 @@ public:
     static constexpr float GlowBleedFactor = 0.2f;          ///< burn of the brightly lit spots
     static constexpr float GlowFalloffSharpness = 49.0f;    ///< k in 1 / (1 + k * d^2 / falloff^2)
 
+// Mipmapping constants
+    static constexpr float SurfaceMipmapBias = 1.5f;        ///< floor and ceiling mipmap levels, this many steps sharper
+
 // Default collection sizes
     static constexpr int DefaultNodesMax = 4096;            ///< node pool size
     static constexpr int DefaultWallsMax = 2048;            ///< wall pool size
