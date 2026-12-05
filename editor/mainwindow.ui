@@ -5474,6 +5474,23 @@
     <property name="title">
      <string>Edit</string>
     </property>
+    <widget class="QMenu" name="menuTransforms">
+     <property name="title">
+      <string>Transforms</string>
+     </property>
+     <addaction name="actionAlign"/>
+     <addaction name="separator"/>
+     <addaction name="actionScaleDouble"/>
+     <addaction name="actionScaleHalf"/>
+     <addaction name="actionScaleFree"/>
+     <addaction name="separator"/>
+     <addaction name="actionRotatePlus90"/>
+     <addaction name="actionRotateMinus90"/>
+     <addaction name="actionRotateFree"/>
+     <addaction name="separator"/>
+     <addaction name="actionFlipHorizontal"/>
+     <addaction name="actionFlipVertical"/>
+    </widget>
     <widget class="QMenu" name="menuNodes">
      <property name="title">
       <string>Nodes</string>
@@ -5499,13 +5516,7 @@
     <addaction name="actionPaste"/>
     <addaction name="actionDelete"/>
     <addaction name="separator"/>
-    <addaction name="actionAlign"/>
-    <addaction name="actionRotatePlus90"/>
-    <addaction name="actionRotateMinus90"/>
-    <addaction name="actionRotateFree"/>
-    <addaction name="actionFlipHorizontal"/>
-    <addaction name="actionFlipVertical"/>
-    <addaction name="separator"/>
+    <addaction name="menuTransforms"/>
     <addaction name="menuNodes"/>
     <addaction name="menuWalls"/>
    </widget>
@@ -5684,6 +5695,21 @@
   <action name="actionFlipVertical">
    <property name="text">
     <string>Flip vertical</string>
+   </property>
+  </action>
+  <action name="actionScaleDouble">
+   <property name="text">
+    <string>Scale x2</string>
+   </property>
+  </action>
+  <action name="actionScaleHalf">
+   <property name="text">
+    <string>Scale :2</string>
+   </property>
+  </action>
+  <action name="actionScaleFree">
+   <property name="text">
+    <string>Scale free...</string>
    </property>
   </action>
   <action name="actionSplit2">

@@ -385,6 +385,9 @@ private slots:
     void on_actionRotateFree_triggered();
     void on_actionFlipHorizontal_triggered();
     void on_actionFlipVertical_triggered();
+    void on_actionScaleDouble_triggered();
+    void on_actionScaleHalf_triggered();
+    void on_actionScaleFree_triggered();
     void on_actionSplit2_triggered();
     void on_actionSplit3_triggered();
     void on_actionMerge_triggered();

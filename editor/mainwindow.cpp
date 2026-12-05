@@ -31,6 +31,10 @@
 #include <QStandardPaths>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
 #include <QSettings>
 #include <QUrl>
 #include <QDebug>
@@ -329,13 +333,7 @@ void MainWindow::contextMenu_show(const QPoint &pos)
     QAction * pasteAction = contextMenu.addAction("Paste");
     QAction * deleteAction = contextMenu.addAction("Delete");
     contextMenu.addSeparator();
-    QAction * alignAction = contextMenu.addAction("Align");
-    contextMenu.addAction(ui->actionRotatePlus90);
-    contextMenu.addAction(ui->actionRotateMinus90);
-    contextMenu.addAction(ui->actionRotateFree);
-    contextMenu.addAction(ui->actionFlipHorizontal);
-    contextMenu.addAction(ui->actionFlipVertical);
-    contextMenu.addSeparator();
+    contextMenu.addMenu(ui->menuTransforms);
     contextMenu.addMenu(ui->menuNodes);
     contextMenu.addMenu(ui->menuWalls);
 
@@ -358,10 +356,6 @@ void MainWindow::contextMenu_show(const QPoint &pos)
     }
     else if (selectedAction == deleteAction)
         on_deleteCurrent();
-    else if (selectedAction == alignAction) {
-        pushUndoState();
-        editor.align();
-    }
 }
 
 /*****************************************************************************/
@@ -2900,6 +2894,49 @@ void MainWindow::on_actionRotateFree_triggered()
     if (!ok) return;
     lastAngle = a;
     transformSelection([a]{editor.rotate((float)a);});
+}
+
+void MainWindow::on_actionScaleDouble_triggered() {transformSelection([]{editor.scale(QVector3D(2.0f, 2.0f, 2.0f));});}
+void MainWindow::on_actionScaleHalf_triggered() {transformSelection([]{editor.scale(QVector3D(0.5f, 0.5f, 0.5f));});}
+
+void MainWindow::on_actionScaleFree_triggered()
+{
+    static double lastFactor = 1.5;
+    static bool lastAxes[3] = {true, true, true};
+
+    QDialog dialog(this);
+    dialog.setWindowTitle("Scale");
+    auto * form = new QFormLayout(&dialog);
+    auto * spinFactor = new QDoubleSpinBox;
+    spinFactor->setRange(0.01, 100.0);
+    spinFactor->setDecimals(3);
+    spinFactor->setSingleStep(0.1);
+    spinFactor->setValue(lastFactor);
+    form->addRow("Factor:", spinFactor);
+
+    auto * axesRow = new QHBoxLayout;
+    QCheckBox * checkAxes[3];
+    for (int i = 0; i < 3; i++) {
+        checkAxes[i] = new QCheckBox(QString("XYZ"[i]));
+        checkAxes[i]->setChecked(lastAxes[i]);
+        axesRow->addWidget(checkAxes[i]);
+    }
+    form->addRow("Axes:", axesRow);
+
+    auto * buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted) return;
+
+    lastFactor = spinFactor->value();
+    float f[3];
+    for (int i = 0; i < 3; i++) {
+        lastAxes[i] = checkAxes[i]->isChecked();
+        f[i] = lastAxes[i] ? (float) lastFactor : 1.0f;
+    }
+    QVector3D factor(f[0], f[1], f[2]);
+    transformSelection([factor]{editor.scale(factor);});
 }
 
 void MainWindow::on_actionSplit2_triggered()

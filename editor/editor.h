@@ -115,6 +115,7 @@ public:
     void nudge(const QVector3D & dp);
     void rotate(float degrees);
     void flip(bool horizontal);
+    void scale(const QVector3D & factor);
 
 // Per-object operations.
     void nodeSelect(int nId);

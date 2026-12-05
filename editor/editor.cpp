@@ -506,6 +506,31 @@ void Editor::flip(bool horizontal)
     editedMap->computeAllWalls();
 }
 
+// From the top view center and the lowest node
+void Editor::scale(const QVector3D & factor)
+{
+    QSet<int> moved = selectedNodeSet();
+    if (moved.isEmpty() || factor.x() <= 0.0f || factor.y() <= 0.0f || factor.z() <= 0.0f) return;
+    QVector2D pivot = pivotOf(moved);
+    float base = INFINITY;
+    for (int id : moved)
+        base = std::min(base, editedMap->nodes[id].pos.y());
+
+    for (int id : moved) {
+        QVector3D & p = editedMap->nodes[id].pos;
+        p = QVector3D(pivot.x() + (p.x() - pivot.x()) * factor.x(),
+                      base + (p.y() - base) * factor.y(),
+                      pivot.y() + (p.z() - pivot.y()) * factor.z());
+    }
+
+    for (Wall & w : editedMap->walls)
+        if (moved.contains(w.nodeID1) && moved.contains(w.nodeID2)) {
+            w.height *= factor.y();
+            w.slant *= factor.y();
+        }
+    editedMap->computeAllWalls();
+}
+
 /*****************************************************************************/
 void Editor::nodeSelect(int nId)
 {
