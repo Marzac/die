@@ -113,7 +113,6 @@ public:
     /// \brief Renderer-side node (compact variant)
     typedef struct {
         QVector3D pos;              ///< world position
-        uint16_t flags;             ///< NODE_FLAGS
     } Node;
 
     /// \brief Renderer-side wall (compact variant)
@@ -352,7 +351,6 @@ private:
         float rayZ;                 ///< ray direction, Z
         float lensFactor;           ///< 1 / cos(column pan), lens correction factor
         float horizon;              ///< horizon row
-        float VShift;               ///< vertical shift from tilt
         float projectionX;          ///< see projectionX()
         float projectionY;          ///< see projectionY()
 
@@ -367,8 +365,7 @@ private:
     /// \brief Wall geometry cached by wallsMash()
     typedef struct {
         float beginX, beginZ;       ///< start node position
-        float endX, endZ;           ///< end node position
-        float deltaX, deltaZ;       ///< end - begin
+        float deltaX, deltaZ;       ///< end node - start node
         float length;               ///< in world units
         float invLen;               ///< 1 / length
     } Segment;
@@ -398,7 +395,6 @@ private:
     uint32_t ceilingRay;        ///< sun ray color on the ceilings
 
     __m128 sunAmbientArgb;      ///< sunAmbient * strength
-    __m128 sunRayColorArgb;     ///< sunRayColor * strength
 
     float fogDistanceInv;       ///< 1 / fog length
     float fogDistanceOffset;    ///< distance of full fog

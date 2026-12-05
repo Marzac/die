@@ -395,11 +395,8 @@ void Renderer::wallsMash()
 
         s.beginX = nodes[w.nodeID1].pos.x();
         s.beginZ = nodes[w.nodeID1].pos.z();
-        s.endX = nodes[w.nodeID2].pos.x();
-        s.endZ = nodes[w.nodeID2].pos.z();
-
-        s.deltaX = s.endX - s.beginX;
-        s.deltaZ = s.endZ - s.beginZ;
+        s.deltaX = nodes[w.nodeID2].pos.x() - s.beginX;
+        s.deltaZ = nodes[w.nodeID2].pos.z() - s.beginZ;
         s.length = sqrtf(s.deltaX * s.deltaX + s.deltaZ * s.deltaZ);
 
     // Zero-length walls are dropped
@@ -428,9 +425,8 @@ void Renderer::lightsMash()
     uint8_t kCeil = (uint8_t)(std::clamp(-sunRayDirection.y() * sunRayStrength, 0.0f, 1.0f) * 255.0f);
     ceilingRay = colorsScaleSSE4(sunRayColor, (uint16_t)kCeil << 8);
 
-// Compute environment light colors
+// Compute environment light color
     sunAmbientArgb = unpackColorToVectorScaledSSE4(sunAmbient, sunAmbientStrength);
-    sunRayColorArgb = unpackColorToVectorScaledSSE4(sunRayColor, sunRayStrength);
 
 // Compute lights rendering cells
     QList<BoundingBox> dirtyBoxes;
@@ -621,9 +617,8 @@ void Renderer::renderChunk(Context & state, int x1, int x2)
     const float angle = fovAngle * D2R;
 
 // Horizon row, shifted by the tilt by at most half the frame height
-    state.VShift = frameResoY * viewPoint.tilt / angle;
-    state.VShift = std::clamp(state.VShift, -0.5f * frameResoY, 0.5f * frameResoY);
-    state.horizon = frameResoY * 0.5f + state.VShift;
+    float vShift = std::clamp(frameResoY * viewPoint.tilt / angle, -0.5f * frameResoY, 0.5f * frameResoY);
+    state.horizon = frameResoY * 0.5f + vShift;
     state.projectionX = projectionX();
     state.projectionY = projectionY();
     state.viewpoint = viewPoint.pos + viewPoint.offset;

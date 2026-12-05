@@ -405,7 +405,7 @@ void Map::passWalls(Batch & batch, int texture)
 // All the nodes: the walls index them directly
     int nodeBase = batch.nodes.count();
     for (const Node & n : nodes)
-        batch.nodeAdd(getAbsCoords(n.pos), n.flags);
+        batch.nodeAdd(getAbsCoords(n.pos));
 
     uint16_t maxId = textureMaxId(batch, texture);
     for (const Wall & w : walls) {
@@ -453,10 +453,10 @@ void Map::passDoors(Batch & batch, int texture)
         QVector3D p1 = nref.pos + vf * d.thick + QVector3D(0.0f, GEO_EPSILON, 0.0f);
 
         int nodeBase = batch.nodes.count();
-        batch.nodeAdd(getAbsCoords(p0), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(p1), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(p1 + vl * d.width), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(p0 + vl * d.width), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(p0));
+        batch.nodeAdd(getAbsCoords(p1));
+        batch.nodeAdd(getAbsCoords(p1 + vl * d.width));
+        batch.nodeAdd(getAbsCoords(p0 + vl * d.width));
 
         for (int j = 0; j < 4; j++) {
             Renderer::Wall ew{};
@@ -497,10 +497,10 @@ void Map::passLifts(Batch & batch, int texture)
         QVector3D base = nref.pos + move;
         base += QVector3D(0.0f, GEO_EPSILON, 0.0f);
         int nodeBase = batch.nodes.count();
-        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, -hl)), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, -hl)), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, +hl)), NODE_FLAG_USED);
-        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, +hl)), NODE_FLAG_USED);
+        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, -hl)));
+        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, -hl)));
+        batch.nodeAdd(getAbsCoords(base + QVector3D(+hw, 0.0f, +hl)));
+        batch.nodeAdd(getAbsCoords(base + QVector3D(-hw, 0.0f, +hl)));
 
         for (int j = 0; j < 4; j++) {
             Renderer::Wall ew{};
@@ -544,8 +544,8 @@ void Map::passSprites(Batch & batch, int texture, const QVector3D & camPos)
 
         float hw = s.width * 0.5f * scale;
         int nodeBase = batch.nodes.count();
-        batch.nodeAdd(absCenter - vl * hw, NODE_FLAG_USED);
-        batch.nodeAdd(absCenter + vl * hw, NODE_FLAG_USED);
+        batch.nodeAdd(absCenter - vl * hw);
+        batch.nodeAdd(absCenter + vl * hw);
 
         Renderer::Wall ew{};
         ew.nodeID1 = nodeBase + 0;
@@ -584,7 +584,7 @@ void Map::passLights(Batch & batch, uint16_t contents)
 
         const Node & n = nodes[l.nodeID];
         Renderer::Light el{};
-        el.nodeID = batch.nodeAdd(getAbsCoords(n.pos), n.flags);
+        el.nodeID = batch.nodeAdd(getAbsCoords(n.pos));
         el.color = color;
         el.strength = l.strength;
         el.falloff = l.falloff;

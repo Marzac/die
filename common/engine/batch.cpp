@@ -27,11 +27,10 @@ void Batch::clear()
 }
 
 /*****************************************************************************/
-uint16_t Batch::nodeAdd(const QVector3D & pos, uint16_t flags)
+uint16_t Batch::nodeAdd(const QVector3D & pos)
 {
     Renderer::Node n;
     n.pos = pos;
-    n.flags = flags;
     nodes.append(n);
     return (uint16_t)(nodes.count() - 1);
 }
