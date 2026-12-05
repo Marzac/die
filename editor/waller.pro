@@ -57,7 +57,9 @@ SOURCES += \
     ../common/engine/workerpool.cpp \
     ../common/engine/gamepad.cpp \
     wdgtextureview.cpp \
-    wdgutilities.cpp
+    wdgutilities.cpp \
+    tools.cpp \
+    dlgstaircase.cpp
 
 HEADERS += \
     globals.h \
@@ -85,7 +87,9 @@ HEADERS += \
     ../common/engine/workerpool.h \
     ../common/engine/gamepad.h \
     wdgtextureview.h \
-    wdgutilities.h
+    wdgutilities.h \
+    tools.h \
+    dlgstaircase.h
 
 FORMS += \
     mainwindow.ui \

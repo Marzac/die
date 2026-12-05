@@ -38,7 +38,6 @@ QPen WdgMapEditor::colorWallNormals = QColor(0, 192, 0);
 QPen WdgMapEditor::colorSubmapBase = QColor(255, 0, 255);
 QPen WdgMapEditor::colorDoorBase = QColor(192, 0, 255);
 QPen WdgMapEditor::colorLiftBase = QColor(255, 160, 0);
-QPen WdgMapEditor::colorStaircaseBase = QColor(192, 32, 32);
 QPen WdgMapEditor::colorLightBase = QColor(32, 32, 192);
 QPen WdgMapEditor::colorSpriteBase = QColor(32, 192, 32);
 QPen WdgMapEditor::colorSpeakerBase = QColor(0, 192, 192);
@@ -51,7 +50,6 @@ QBrush WdgMapEditor::brushAnchorSelected = QColor(192, 192, 255);
 QImage WdgMapEditor::pictoSubmap;
 QImage WdgMapEditor::pictoDoor;
 QImage WdgMapEditor::pictoLift;
-QImage WdgMapEditor::pictoStaircase;
 QImage WdgMapEditor::pictoLight;
 QImage WdgMapEditor::pictoSprite;
 QImage WdgMapEditor::pictoSpeaker;
@@ -72,7 +70,6 @@ WdgMapEditor::WdgMapEditor(QWidget *parent) :
     if (pictoSubmap.isNull()) pictoSubmap = QImage(":/Icons/tools-submap.png");
     if (pictoDoor.isNull()) pictoDoor = QImage(":/Icons/tools-door.png");
     if (pictoLift.isNull()) pictoLift = QImage(":/Icons/tools-lift.png");
-    if (pictoStaircase.isNull()) pictoStaircase = QImage(":/Icons/tools-staircase.png");
     if (pictoLight.isNull()) pictoLight = QImage(":/Icons/tools-light.png");
     if (pictoSprite.isNull()) pictoSprite = QImage(":/Icons/tools-sprite.png");
     if (pictoSpeaker.isNull()) pictoSpeaker = QImage(":/Icons/tools-speaker.png");
@@ -205,7 +202,6 @@ void WdgMapEditor::drawMap(QPainter & painter, Map & map)
     drawSubmaps(painter, map, org);
     drawDoors(painter, map, org);
     drawLifts(painter, map, org);
-    drawStaircases(painter, map, org);
     drawLights(painter, map, org);
     drawSprites(painter, map, org);
     drawSpeakers(painter, map, org);
@@ -370,16 +366,6 @@ void WdgMapEditor::drawLifts(QPainter & painter, Map & map, QVector2D & org)
         colorLiftBase,
         pictoLift,
         [](const Lift& e){ return e.nodeID; });
-}
-
-void WdgMapEditor::drawStaircases(QPainter & painter, Map & map, QVector2D & org)
-{
-    drawItems<Staircase>(painter, map, org,
-        map.staircases,
-        editor.selectedStaircase,
-        colorStaircaseBase,
-        pictoStaircase,
-        [](const Staircase& h){ return h.nodeID; });
 }
 
 void WdgMapEditor::drawLights(QPainter & painter, Map & map, QVector2D & org)
@@ -569,24 +555,6 @@ void WdgMapEditor::mousePressSelect(QMouseEvent *event)
         }
         mainWindow->updateLiftProperties();
 
-    }else if (editor.editMode == EDIT_MODE_STAIRCASES) {
-        int hId = 0;
-        if (editor.staircaseFindInCircle(mode, pos, hId)) {
-            bool inRegion = editor.editedMap->staircases[hId].selected;
-            if (!shift && !inRegion) editor.staircaseDeselectAll();
-            selectRegionStart = false;
-            mainWindow->pushUndoState();
-            editor.selectedStaircase = hId;
-            editor.editedMap->staircases[hId].selected = true;
-
-        }else if (!shift) {
-            if (editor.selectedStaircase != EDIT_UNSELECTED)
-                mouseLeftWasPressed = false;
-            editor.selectedStaircase = EDIT_UNSELECTED;
-            editor.staircaseDeselectAll();
-        }
-        mainWindow->updateStaircaseProperties();
-
     }else if (editor.editMode == EDIT_MODE_LIGHTS) {
         int lId = 0;
         if (editor.lightFindInCircle(mode, pos, lId)) {
@@ -712,11 +680,6 @@ void WdgMapEditor::mouseMoveDrag(QMouseEvent *event)
         if (dragNodeItems<Lift>(editor.editedMap->lifts, editor.selectedLift,
             [](const Lift & e){ return e.nodeID; }))
             mainWindow->updateLiftProperties();
-
-    }else if (editor.editMode == EDIT_MODE_STAIRCASES) {
-        if (dragNodeItems<Staircase>(editor.editedMap->staircases, editor.selectedStaircase,
-            [](const Staircase & h){ return h.nodeID; }))
-            mainWindow->updateStaircaseProperties();
 
     }else if (editor.editMode == EDIT_MODE_LIGHTS) {
         if (dragNodeItems<Light>(editor.editedMap->lights, editor.selectedLight,
@@ -858,13 +821,6 @@ void WdgMapEditor::mouseReleaseSelect(QMouseEvent *event)
         if (editor.liftFindInRect(mode, c1, c2, eId)) {
             editor.selectedLift = eId;
             mainWindow->updateLiftProperties();
-        }
-
-    }else if (editor.editMode == EDIT_MODE_STAIRCASES) {
-        int hId = 0;
-        if (editor.staircaseFindInRect(mode, c1, c2, hId)) {
-            editor.selectedStaircase = hId;
-            mainWindow->updateStaircaseProperties();
         }
 
     }else if (editor.editMode == EDIT_MODE_LIGHTS) {

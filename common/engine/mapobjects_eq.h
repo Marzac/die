@@ -107,16 +107,6 @@ inline bool operator==(const Sprite& a, const Sprite& b)
            strcmp(a.name, b.name) == 0;
 }
 
-inline bool operator==(const Staircase& a, const Staircase& b)
-{
-    if (a.nodeID != b.nodeID || a.pan    != b.pan    || a.height != b.height) return false;
-    if (a.width  != b.width  || a.length != b.length || a.steps  != b.steps)  return false;
-    if (a.flags  != b.flags) return false;
-    for (int i = 0; i < STAIRCASE_SURFACES_COUNT; ++i)
-        if (!(a.surfaces[i] == b.surfaces[i])) return false;
-    return true;
-}
-
 inline bool operator==(const Light& a, const Light& b)
 {
     return a.nodeID   == b.nodeID   &&

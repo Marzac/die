@@ -46,7 +46,7 @@ static void writeSurface(FILE * file, int index, const Surface & s)
     fprintf(file, "\tS %02d, %04hu, %+.6f, %+.6f, %+4.4f, %+4.4f, %04hx\n", index, s.id, s.scaleX, s.scaleY, s.shiftX, s.shiftY, s.flags);
 }
 
-// Reads the rest of a surface line, with shifts (V1.2) or without (older doors / lifts / staircases)
+// Reads the rest of a surface line, with shifts (V1.2) or without (older doors / lifts)
 static void readSurface(FILE * file, Surface & s)
 {
     fscanf(file, "%hu, %f, %f", &s.id, &s.scaleX, &s.scaleY);
@@ -90,7 +90,7 @@ bool Map::save(const QString & filename, uint16_t flags)
 
     fprintf(file, "# == DIE MAP == \n");
     fprintf(file, "# Fred's Lab 2024-2026\n");
-    fprintf(file, "# 27.11.26 - V1.5\n");
+    fprintf(file, "# 05.12.26 - V1.6\n");
 
 // ==== NODES ====
     fprintf(file, "# == NODES ==\n");
@@ -148,16 +148,6 @@ bool Map::save(const QString & filename, uint16_t flags)
         const char * name = b.name[0] ? b.name : "None";
         fprintf(file, "B %04hu, %+4.4f, %+4.4f, %+4.4f, %.31s, %04hx, %.31s\n", b.nodeID, b.width, b.height, b.pan, tags.nameForTag(b.tag), b.flags, name);
         writeSurface(file, 0, b.surface);
-    } fprintf(file, "\n");
-
-// ==== STAIRCASES ====
-    fprintf(file, "# == STAIRCASES ==\n");
-    fprintf(file, "# format: H nodeID, pan, height, width, length, steps, flags\n");
-    fprintf(file, "# format: S surfaceID, textureID, scaleX, scaleY, shiftX, shiftY, flags\n");
-    for (const Staircase & h : staircases) {
-        fprintf(file, "H %04hu, %+4.4f, %+4.4f, %+4.4f, %+4.4f, %04hu, %04hx\n", h.nodeID, h.pan, h.height, h.width, h.length, h.steps, h.flags);
-        for (int j = 0; j < STAIRCASE_SURFACES_COUNT; j++)
-            writeSurface(file, j, h.surfaces[j]);
     } fprintf(file, "\n");
 
 // ==== LIGHTS ====
@@ -322,14 +312,6 @@ bool Map::load(const QString & filename)
             if (b.nodeID >= nodes.count()) { lastC = ' '; continue; }
             sprites.append(b);
 
-        }else if (c == 'H') {
-            lastC = 'H';
-            Staircase h;
-            memset(&h, 0, sizeof(Staircase));
-            fscanf(file, "%hu, %f, %f, %f, %f, %hu, %hx", &h.nodeID, &h.pan, &h.height, &h.width, &h.length, &h.steps, &h.flags);
-            if (h.nodeID >= nodes.count()) { lastC = ' '; continue; }
-            staircases.append(h);
-
         }else if (c == 'L') {
             lastC = 'L';
             Light l;
@@ -394,9 +376,6 @@ bool Map::load(const QString & filename)
                 if (type > 0 || sprites.isEmpty()) continue;
                 sprites.last().surface = s;
 
-            } else if (lastC == 'H') {
-                if (type >= STAIRCASE_SURFACES_COUNT || staircases.isEmpty()) continue;
-                staircases.last().surfaces[type] = s;
             }
 
         }else if (c == 'R') {

@@ -28,7 +28,6 @@ typedef enum {
     EDIT_MODE_NODES = 0,
     EDIT_MODE_WALLS,
     EDIT_MODE_SUBMAPS,
-    EDIT_MODE_STAIRCASES,
     EDIT_MODE_DOORS,
     EDIT_MODE_LIFTS,
     EDIT_MODE_SPRITES,
@@ -77,7 +76,6 @@ public:
     int selectedDoor;
     int selectedLift;
     int selectedSprite;
-    int selectedStaircase;
     int selectedLight;
     int selectedSpeaker;
     int selectedPath;
@@ -89,7 +87,6 @@ public:
     QList<Door> copyDoors;
     QList<Lift> copyLifts;
     QList<Sprite> copySprites;
-    QList<Staircase> copyStaircases;
     QList<Light> copyLights;
 
     bool gridSnap;
@@ -166,14 +163,6 @@ public:
     void spriteDeselectAll();
     bool spriteFindInCircle(VIEW_MODES mode, QVector2D pos, int & bId);
     bool spriteFindInRect(VIEW_MODES mode, QVector2D c1, QVector2D c2, int & bId);
-
-    void staircaseSelect(int hId);
-    bool staircaseAdd(int node, uint16_t texId, int & hId);
-    void staircaseDelete(int hId);
-    void staircaseSelectAll();
-    void staircaseDeselectAll();
-    bool staircaseFindInCircle(VIEW_MODES mode, QVector2D pos, int & hId);
-    bool staircaseFindInRect(VIEW_MODES mode, QVector2D c1, QVector2D c2, int & hId);
 
     void lightSelect(int lId);
     bool lightAdd(int node, int & lId);

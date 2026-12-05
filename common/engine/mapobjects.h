@@ -260,35 +260,6 @@ typedef struct {
 
 /*****************************************************************************/
 typedef enum : uint16_t {
-    STAIRCASE_FLAG_FREE = 0x0000,
-} STAIRCASE_FLAGS;
-
-typedef enum : uint16_t {
-    STAIRCASE_SURFACE_STEPFALL = 0,
-    STAIRCASE_SURFACE_STEPTOP,
-    STAIRCASE_SURFACE_SIDES,
-    STAIRCASE_SURFACES_COUNT,
-} STAIRCASE_SURFACES;
-
-/**
-    \brief Flight of steps
-*/
-typedef struct {
-    uint16_t nodeID;
-
-    float pan;
-    float height;
-    float width;
-    float length;
-    uint16_t steps;
-    Surface surfaces[STAIRCASE_SURFACES_COUNT];
-
-    uint16_t flags;
-    bool selected;
-} Staircase;
-
-/*****************************************************************************/
-typedef enum : uint16_t {
     LIGHT_ANIM_COLOR_A = 0,
     LIGHT_ANIM_COLOR_B,
     LIGHT_ANIM_CYCLE,

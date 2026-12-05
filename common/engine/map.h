@@ -46,7 +46,6 @@ struct MapState {
     QList<Door>       doors;
     QList<Lift>       lifts;
     QList<Sprite>     sprites;
-    QList<Staircase>  staircases;
     QList<Light>      lights;
     QList<Speaker>    speakers;
     QList<Path>       paths;
@@ -177,7 +176,6 @@ public:
     QList<Door> doors;
     QList<Lift> lifts;
     QList<Sprite> sprites;
-    QList<Staircase> staircases;
     QList<Light> lights;
     QList<Speaker> speakers;
     QList<Path> paths;
@@ -195,7 +193,6 @@ private:
     void passDoors(Batch & batch, int texture);
     void passLifts(Batch & batch, int texture);
     void passSprites(Batch & batch, int texture, const QVector3D & camPos);
-    void passStaircases(Batch & batch, int texture);
     void passLights(Batch & batch, uint16_t contents);
 
     void updateAllDoors();

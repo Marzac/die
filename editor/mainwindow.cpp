@@ -20,6 +20,8 @@
 #include "striper.h"
 
 #include "wdgutilities.h"
+#include "dlgstaircase.h"
+#include "tools.h"
 #include "buildinfo.h"
 
 #include <QDir>
@@ -62,6 +64,7 @@ MainWindow::MainWindow(QWidget *parent)
     uiEditMode(EDIT_MODE_NODES), once(true),
     renderTimer(nullptr), uiTimer(nullptr),
     renderWindow(nullptr), wallPickPending(false), wallPickAdd(false),
+    dlgStaircase(nullptr),
     undoIndex(-1), undoDebounceTimer(nullptr),
     ui(new Ui::MainWindow)
 {
@@ -195,8 +198,6 @@ void MainWindow::createShortcuts()
     shortcutEditSprites = new QShortcut(QKeySequence(Qt::Key_B), this);
     connect(shortcutEditSprites, SIGNAL(activated()), this, SLOT(on_setSpriteMode()));
 
-    shortcutEditStaircases = new QShortcut(QKeySequence(Qt::Key_H), this);
-    connect(shortcutEditStaircases, SIGNAL(activated()), this, SLOT(on_setStaircaseMode()));
 
     shortcutEditLights = new QShortcut(QKeySequence(Qt::Key_L), this);
     connect(shortcutEditLights, SIGNAL(activated()), this, SLOT(on_setLightMode()));
@@ -300,7 +301,6 @@ void MainWindow::on_deleteCurrent()
         case EDIT_MODE_DOORS: on_pushDoorDelete_clicked(); break;
         case EDIT_MODE_LIFTS: on_pushLiftDelete_clicked(); break;
         case EDIT_MODE_SPRITES: on_pushSpriteDelete_clicked(); break;
-        case EDIT_MODE_STAIRCASES: on_pushStaircaseDelete_clicked(); break;
         case EDIT_MODE_LIGHTS: on_pushLightDelete_clicked(); break;
         case EDIT_MODE_SPEAKERS: on_pushSpeakerDelete_clicked(); break;
         default: break;
@@ -313,7 +313,6 @@ void MainWindow::on_setSubmapMode() {setEditMode(EDIT_MODE_SUBMAPS);}
 void MainWindow::on_setDoorMode() {setEditMode(EDIT_MODE_DOORS);}
 void MainWindow::on_setLiftMode() {setEditMode(EDIT_MODE_LIFTS);}
 void MainWindow::on_setSpriteMode() {setEditMode(EDIT_MODE_SPRITES);};
-void MainWindow::on_setStaircaseMode() {setEditMode(EDIT_MODE_STAIRCASES);};
 void MainWindow::on_setLightMode() {setEditMode(EDIT_MODE_LIGHTS);};
 void MainWindow::on_setSpeakerMode() {setEditMode(EDIT_MODE_SPEAKERS);};
 
@@ -498,7 +497,6 @@ void MainWindow::updateAllProperties()
     updateDoorProperties();
     updateLiftProperties();
     updateSpriteProperties();
-    updateStaircaseProperties();
     updateLightProperties();
     updateSpeakerProperties();
     updatePathProperties();
@@ -516,12 +514,15 @@ void MainWindow::updateViewMode()
 /*****************************************************************************/
 void MainWindow::setTexture(uint16_t texId)
 {
+    if (dlgStaircase && dlgStaircase->isVisible()) {
+        dlgStaircase->setTextureID(texId);
+        return;
+    }
     switch(editor.editMode) {
     case EDIT_MODE_WALLS: ui->wdgWallSurface->setTextureID(texId); break;
     case EDIT_MODE_DOORS: ui->wdgDoorSurface->setTextureID(texId); break;
     case EDIT_MODE_LIFTS: ui->wdgLiftSurface->setTextureID(texId); break;
     case EDIT_MODE_SPRITES: ui->spinSpriteTexture->setValue(texId); break;
-    case EDIT_MODE_STAIRCASES: ui->wdgStaircaseSurface->setTextureID(texId); break;
     default: break;
     }
 }
@@ -805,39 +806,6 @@ void MainWindow::updateSpriteTexture()
     ui->widgetSpriteTexture->setID(s.id);
 }
 
-void MainWindow::updateStaircaseProperties()
-{
-    if (editor.selectedStaircase < 0) {
-        ui->plainStaircaseID->setPlainText("None");
-        ui->spinStaircasePan->setValue(0.0);
-        ui->spinStaircaseHeight->setValue(0.0);
-        ui->spinStaircaseWidth->setValue(0.0);
-        ui->spinStaircaseLength->setValue(0.0);
-        ui->spinStaircaseSteps->setValue(0);
-        return;
-    }
-
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-
-    ui->plainStaircaseID->setPlainText(QString::number(editor.selectedStaircase));
-
-    ui->spinStaircasePan->setValue(h.pan);
-    ui->spinStaircaseHeight->setValue(h.height);
-    ui->spinStaircaseWidth->setValue(h.width);
-    ui->spinStaircaseLength->setValue(h.length);
-    ui->spinStaircaseSteps->setValue(h.steps);
-    updateStaircaseTexture();
-}
-
-void MainWindow::updateStaircaseTexture()
-{
-    if (editor.selectedStaircase < 0) { ui->wdgStaircaseSurface->setSurface(nullptr); return; }
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-
-    int type = ui->comboStaircaseTexture->currentIndex();
-    ui->wdgStaircaseSurface->setSurface(&h.surfaces[type]);
-}
-
 void MainWindow::updateLightProperties()
 {
     if (editor.selectedLight < 0) {
@@ -1102,18 +1070,6 @@ void MainWindow::on_pushNodeAddSprite_clicked()
     setEditMode(EDIT_MODE_SPRITES);
     editor.selectedSprite = bId;
     updateSpriteProperties();
-}
-
-void MainWindow::on_pushNodeAddStaircase_clicked()
-{
-    if (editor.selectedNode < 0) return;
-    pushUndoState();
-    int hId;
-    if (!editor.staircaseAdd(editor.selectedNode, editor.selectedTextureID, hId))
-        return;
-    setEditMode(EDIT_MODE_STAIRCASES);
-    editor.selectedStaircase = hId;
-    updateStaircaseProperties();
 }
 
 void MainWindow::on_pushNodeAddLight_clicked()
@@ -1800,71 +1756,6 @@ void MainWindow::on_pushLiftDelete_clicked()
 }
 
 /*****************************************************************************/
-void MainWindow::on_spinStaircasePan_valueChanged(double arg1)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-    h.pan = arg1;
-}
-
-void MainWindow::on_spinStaircaseHeight_valueChanged(double arg1)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-    h.height = arg1;
-}
-
-void MainWindow::on_spinStaircaseWidth_valueChanged(double arg1)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-    h.width = arg1;
-}
-
-void MainWindow::on_spinStaircaseLength_valueChanged(double arg1)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-    h.length = arg1;
-}
-
-void MainWindow::on_spinStaircaseSteps_valueChanged(int arg1)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    Staircase & h = editor.editedMap->staircases[editor.selectedStaircase];
-    h.steps = arg1;
-}
-
-void MainWindow::on_comboStaircaseTexture_currentIndexChanged(int)
-{
-    updateStaircaseTexture();
-}
-
-void MainWindow::on_wdgStaircaseSurface_surfaceChanged(const Surface & surface)
-{
-    if (editor.selectedStaircase < 0) return;
-    scheduleUndoPush();
-    int type = ui->comboStaircaseTexture->currentIndex();
-    editor.editedMap->staircases[editor.selectedStaircase].surfaces[type] = surface;
-}
-
-void MainWindow::on_pushStaircaseDelete_clicked()
-{
-    pushUndoState();
-    for (int i = 0; i < editor.editedMap->staircases.count(); i++) {
-        Staircase & h = editor.editedMap->staircases[i];
-        if (!h.selected) continue;
-        editor.staircaseDelete(i--);
-    }
-    editor.selectedStaircase = EDIT_UNSELECTED;
-    updateStaircaseProperties();
-}
-
 /*****************************************************************************/
 void MainWindow::on_pushLightColorA_clicked()
 {
@@ -2894,6 +2785,39 @@ void MainWindow::on_actionRotateFree_triggered()
     if (!ok) return;
     lastAngle = a;
     transformSelection([a]{editor.rotate((float)a);});
+}
+
+void MainWindow::on_actionGenerateStaircase_triggered()
+{
+    if (!dlgStaircase) {
+        dlgStaircase = new DlgStaircase(editor.selectedTextureID, this);
+        connect(dlgStaircase, &DlgStaircase::generate, this, &MainWindow::generateStaircase);
+    }
+    dlgStaircase->show();
+    dlgStaircase->raise();
+}
+
+void MainWindow::generateStaircase()
+{
+// On the selected node, else the top view cursor
+    StaircaseParams p = dlgStaircase->params();
+    if (editor.selectedNode >= 0) {
+        p.center = editor.editedMap->nodes[editor.selectedNode].pos;
+    } else {
+        QVector2D c = ui->widgetMap1->getCursor();
+        editor.snapCoords(c);
+        p.center = QVector3D(c.x(), editor.floorHeight, c.y());
+    }
+
+    pushUndoState();
+    if (editor.editMode != EDIT_MODE_WALLS) setEditMode(EDIT_MODE_WALLS);
+    else editor.deselect();
+    if (!Tools::generateStaircase(*editor.editedMap, p)) {
+        QMessageBox::warning(this, "Generate staircase", "Invalid dimensions, or too many nodes in the map.");
+        return;
+    }
+    pushUndoState();
+    updateAllProperties();
 }
 
 void MainWindow::on_actionScaleDouble_triggered() {transformSelection([]{editor.scale(QVector3D(2.0f, 2.0f, 2.0f));});}
