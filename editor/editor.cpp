@@ -81,7 +81,6 @@ void Editor::selectAll()
         case EDIT_MODE_DOORS: doorSelectAll(); break;
         case EDIT_MODE_LIFTS: liftSelectAll(); break;
         case EDIT_MODE_SPRITES: spriteSelectAll(); break;
-        case EDIT_MODE_STAIRCASES: staircaseSelectAll(); break;
         case EDIT_MODE_LIGHTS: lightSelectAll(); break;
         case EDIT_MODE_SPEAKERS: speakerSelectAll(); break;
         default: break;
@@ -96,7 +95,6 @@ void Editor::deselect()
     selectedDoor = EDIT_UNSELECTED;
     selectedLift = EDIT_UNSELECTED;
     selectedSprite = EDIT_UNSELECTED;
-    selectedStaircase = EDIT_UNSELECTED;
     selectedLight = EDIT_UNSELECTED;
     selectedSpeaker = EDIT_UNSELECTED;
     selectedPath = EDIT_UNSELECTED;
@@ -106,7 +104,6 @@ void Editor::deselect()
     submapDeselectAll();
     doorDeselectAll();
     liftDeselectAll();
-    staircaseDeselectAll();
     spriteDeselectAll();
     lightDeselectAll();
     speakerDeselectAll();
@@ -127,7 +124,6 @@ void Editor::cut()
     deleteSelected(editedMap->doors);
     deleteSelected(editedMap->lifts);
     deleteSelected(editedMap->sprites);
-    deleteSelected(editedMap->staircases);
     deleteSelected(editedMap->lights);
 
 // Remove the nodes the user selected
@@ -150,7 +146,6 @@ void Editor::copy()
     copyObjects(editedMap->doors, copyDoors);
     copyObjects(editedMap->lifts, copyLifts);
     copyObjects(editedMap->sprites, copySprites);
-    copyObjects(editedMap->staircases, copyStaircases);
     copyObjects(editedMap->lights, copyLights);
 
     copyNodeIDs.clear();
@@ -209,7 +204,6 @@ void Editor::paste(VIEW_MODES mode, QVector2D pos)
     pasteObjects(copyDoors, editedMap->doors, nodeBase, selectedDoor);
     pasteObjects(copyLifts, editedMap->lifts, nodeBase, selectedLift);
     pasteObjects(copySprites, editedMap->sprites, nodeBase, selectedSprite);
-    pasteObjects(copyStaircases, editedMap->staircases, nodeBase, selectedStaircase);
     pasteObjects(copyLights, editedMap->lights, nodeBase, selectedLight);
 }
 
@@ -332,7 +326,6 @@ void Editor::nodeMerge()
     for (Door & d : editedMap->doors) remap(d.nodeID);
     for (Lift & e : editedMap->lifts) remap(e.nodeID);
     for (Sprite & b : editedMap->sprites) remap(b.nodeID);
-    for (Staircase & h : editedMap->staircases) remap(h.nodeID);
     for (Light & l : editedMap->lights) remap(l.nodeID);
     for (Speaker & a : editedMap->speakers) remap(a.nodeID);
 
@@ -402,7 +395,6 @@ void Editor::nodeCollapse()
         for (Door & d : editedMap->doors) if (d.nodeID == c) d.nodeID = anchor;
         for (Lift & e : editedMap->lifts) if (e.nodeID == c) e.nodeID = anchor;
         for (Sprite & b : editedMap->sprites) if (b.nodeID == c) b.nodeID = anchor;
-        for (Staircase & h : editedMap->staircases) if (h.nodeID == c) h.nodeID = anchor;
         for (Light & l : editedMap->lights) if (l.nodeID == c) l.nodeID = anchor;
         for (Speaker & a : editedMap->speakers) if (a.nodeID == c) a.nodeID = anchor;
 
@@ -439,7 +431,6 @@ QSet<int> Editor::selectedNodeSet() const
         case EDIT_MODE_DOORS: add(editedMap->doors); break;
         case EDIT_MODE_LIFTS: add(editedMap->lifts); break;
         case EDIT_MODE_SPRITES: add(editedMap->sprites); break;
-        case EDIT_MODE_STAIRCASES: add(editedMap->staircases); break;
         case EDIT_MODE_LIGHTS: add(editedMap->lights); break;
         case EDIT_MODE_SPEAKERS: add(editedMap->speakers); break;
         default: break;
@@ -596,16 +587,6 @@ void Editor::nodeDelete(int nId)
             continue;
         }
         if (b.nodeID > nId) b.nodeID--;
-    }
-
-// Delete associated staircase
-    for (int i = 0; i < editedMap->staircases.count(); i++) {
-        Staircase & h = editedMap->staircases[i];
-        if (h.nodeID == nId) {
-            staircaseDelete(i--);
-            continue;
-        }
-        if (h.nodeID > nId) h.nodeID--;
     }
 
 // Delete associated lights
@@ -1107,76 +1088,6 @@ bool Editor::spriteFindInRect(VIEW_MODES mode, QVector2D c1, QVector2D c2, int &
     return findInRect<Sprite>(mode, c1, c2, bId,
         editedMap->sprites,
         [](const Sprite& s) { return s.nodeID; });
-}
-
-/*****************************************************************************/
-void Editor::staircaseSelect(int hId)
-{
-    if (hId >= editedMap->staircases.count()) return;
-    editedMap->staircases[hId].selected = true;
-    selectedStaircase = hId;
-    editMode = EDIT_MODE_STAIRCASES;
-}
-
-bool Editor::staircaseAdd(int node, uint16_t texId, int & hId)
-{
-    Staircase h{};
-    h.nodeID = node;
-    h.pan = 0.0f;
-    h.height = 16.0f;
-    h.width = 8.0f;
-    h.length = 16.0f;
-    h.steps = 16;
-
-    h.surfaces[STAIRCASE_SURFACE_STEPFALL].id = texId;
-    h.surfaces[STAIRCASE_SURFACE_STEPFALL].scaleX = 8.0f;
-    h.surfaces[STAIRCASE_SURFACE_STEPFALL].scaleY = 8.0f;
-
-    h.surfaces[STAIRCASE_SURFACE_STEPTOP].id = texId;
-    h.surfaces[STAIRCASE_SURFACE_STEPTOP].scaleX = 8.0f;
-    h.surfaces[STAIRCASE_SURFACE_STEPTOP].scaleY = 8.0f;
-
-    h.surfaces[STAIRCASE_SURFACE_SIDES].id = texId;
-    h.surfaces[STAIRCASE_SURFACE_SIDES].scaleX = 8.0f;
-    h.surfaces[STAIRCASE_SURFACE_SIDES].scaleY = 8.0f;
-
-    editedMap->staircases.append(h);
-    hId = editedMap->staircases.count() - 1;
-    return true;
-}
-
-void Editor::staircaseDelete(int hId)
-{
-    if (hId < 0 || hId >= editedMap->staircases.count()) return;
-    editedMap->staircases.removeAt(hId);
-}
-
-void Editor::staircaseSelectAll()
-{
-    for (int i = 0; i < editedMap->staircases.count(); i++)
-        editedMap->staircases[i].selected = true;
-}
-
-void Editor::staircaseDeselectAll()
-{
-    for (int i = 0; i < editedMap->staircases.count(); i++)
-        editedMap->staircases[i].selected = false;
-    editor.selectedStaircase = EDIT_UNSELECTED;
-}
-
-bool Editor::staircaseFindInCircle(VIEW_MODES mode, QVector2D pos, int & hId)
-{
-    return findInCircle<Staircase>(mode, pos, hId,
-        editedMap->staircases,
-        [](const Staircase& s) { return s.nodeID; },
-        selectedStaircase);
-}
-
-bool Editor::staircaseFindInRect(VIEW_MODES mode, QVector2D c1, QVector2D c2, int & hId)
-{
-    return findInRect<Staircase>(mode, c1, c2, hId,
-        editedMap->staircases,
-        [](const Staircase& s) { return s.nodeID; });
 }
 
 /*****************************************************************************/

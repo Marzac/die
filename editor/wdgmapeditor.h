@@ -71,7 +71,6 @@ private:
     static QPen colorSubmapBase;
     static QPen colorDoorBase;
     static QPen colorLiftBase;
-    static QPen colorStaircaseBase;
     static QPen colorLightBase;
     static QPen colorSpriteBase;
     static QPen colorSpeakerBase;
@@ -84,7 +83,6 @@ private:
     static QImage pictoSubmap;
     static QImage pictoDoor;
     static QImage pictoLift;
-    static QImage pictoStaircase;
     static QImage pictoLight;
     static QImage pictoSprite;
     static QImage pictoSpeaker;
@@ -114,7 +112,6 @@ private:
     void drawSubmaps(QPainter & painter, Map & map, QVector2D & org);
     void drawDoors(QPainter & painter, Map & map, QVector2D & org);
     void drawLifts(QPainter & painter, Map & map, QVector2D & org);
-    void drawStaircases(QPainter & painter, Map & map, QVector2D & org);
     void drawLights(QPainter & painter, Map & map, QVector2D & org);
     void drawSprites(QPainter & painter, Map & map, QVector2D & org);
     void drawSpeakers(QPainter & painter, Map & map, QVector2D & org);

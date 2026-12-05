@@ -23,13 +23,12 @@ typedef enum : uint16_t {
     PASS_WALLS = 0x0001,
     PASS_DOORS = 0x0002,
     PASS_LIFTS = 0x0004,
-    PASS_STAIRCASES = 0x0008,
     PASS_SPRITES = 0x0010,
     PASS_LIGHTS_STILL = 0x0020, ///< constant color, drawn once into the still glowmap
     PASS_LIGHTS_ANIMATED = 0x0040,
     PASS_LIGHTS = PASS_LIGHTS_STILL | PASS_LIGHTS_ANIMATED,
     PASS_ALL = 0x007F,
-    PASS_TEXTURED = PASS_WALLS | PASS_DOORS | PASS_LIFTS | PASS_STAIRCASES | PASS_SPRITES, ///< need the texture strip
+    PASS_TEXTURED = PASS_WALLS | PASS_DOORS | PASS_LIFTS | PASS_SPRITES, ///< need the texture strip
 } PASS_CONTENTS;
 
 /*****************************************************************************/

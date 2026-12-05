@@ -103,7 +103,6 @@ void Map::clearObjects()
     doors.clear();
     lifts.clear();
     sprites.clear();
-    staircases.clear();
     lights.clear();
     speakers.clear();
     paths.clear();
@@ -364,7 +363,6 @@ int Map::passOwn(Batch & batch, const QVector3D & camPos, uint16_t contents, int
     if (contents & PASS_LIGHTS) passLights(batch, contents);
     if (contents & PASS_DOORS) passDoors(batch, texture);
     if (contents & PASS_LIFTS) passLifts(batch, texture);
-    if (contents & PASS_STAIRCASES) passStaircases(batch, texture);
     if (contents & PASS_SPRITES) passSprites(batch, texture, camPos);
     return texture;
 }
@@ -570,107 +568,6 @@ void Map::passSprites(Batch & batch, int texture, const QVector3D & camPos)
     }
 }
 
-void Map::passStaircases(Batch & batch, int texture)
-{
-    for (const Staircase & h : staircases) {
-        if (h.steps < 1) continue;
-        if (h.height <= 2.0f * GEO_EPSILON || h.width <= 0.0f || h.length <= 0.0f) continue;
-        float cmpHeight = h.height - 2.0f * GEO_EPSILON;
-
-        float a = h.pan * D2R;
-        QVector3D vl(cosf(a), 0.0f, -sinf(a));
-        QVector3D vf(vl.z(), 0.0f, -vl.x());
-
-        float stepLength = h.length / (float)h.steps;
-        float stepHeight = cmpHeight / (float)h.steps;
-        QVector3D stepSide  = vl * h.width * 0.5f;
-        QVector3D stepFront = vf * stepLength;
-
-    // Node is at the x/z center of the staircase footprint; staircase ascends in +vf
-        const Node & nref = nodes[h.nodeID];
-        QVector3D base = nref.pos - 0.5f * vf * h.length + QVector3D(0.0f, GEO_EPSILON, 0.0f);
-
-    // Floor nodes — ground level, evenly spaced from back (s=0) to front (s=h.steps)
-        int floorBase = batch.nodes.count();
-        for (int s = 0; s <= h.steps; s++) {
-            QVector3D p = base + (float)s * stepFront;
-            batch.nodeAdd(getAbsCoords(p - stepSide), NODE_FLAG_USED);
-            batch.nodeAdd(getAbsCoords(p + stepSide), NODE_FLAG_USED);
-        }
-
-    // Side walls — left and right, increasing height per step
-        for (int s = 0; s < h.steps; s++) {
-            Renderer::Wall ewl{};
-            Renderer::Wall ewr{};
-            ewl.nodeID1 = floorBase + (s+0)*2 + 0;
-            ewl.nodeID2 = floorBase + (s+1)*2 + 0;
-            ewr.nodeID1 = floorBase + (s+1)*2 + 1;
-            ewr.nodeID2 = floorBase + (s+0)*2 + 1;
-
-            float height = ((float)(s + 1) * stepHeight) * scale;
-            ewl.height = height;
-            ewr.height = height;
-            ewl.offset = ewr.offset = -origin;
-
-            ewl.textureID = texture;
-            ewl.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
-            ewl.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            ewl.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            ewl.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
-
-            ewr.textureID = texture;
-            ewr.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
-            ewr.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            ewr.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            ewr.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
-
-            batch.walls.append(ewl);
-            batch.walls.append(ewr);
-        }
-
-    // Back wall — full height at the far end of the staircase
-        Renderer::Wall ewBack{};
-        ewBack.nodeID1 = floorBase + h.steps*2 + 0;
-        ewBack.nodeID2 = floorBase + h.steps*2 + 1;
-        ewBack.height = cmpHeight * scale;
-        ewBack.offset = -origin;
-        ewBack.textureID = texture;
-        ewBack.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_SIDES];
-        ewBack.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-        ewBack.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-        ewBack.flags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK | WALL_FLAG_FLOOR_BACK;
-        batch.walls.append(ewBack);
-
-    // Riser nodes — at the bottom of each riser, elevated s steps up
-        int fallBase = batch.nodes.count();
-        for (int s = 0; s < h.steps; s++) {
-            QVector3D p = base + (float)s * stepFront
-                        + QVector3D(0.0f, (float)s * stepHeight, 0.0f);
-            batch.nodeAdd(getAbsCoords(p - stepSide), NODE_FLAG_USED);
-            batch.nodeAdd(getAbsCoords(p + stepSide), NODE_FLAG_USED);
-        }
-
-    // Riser walls — step face on front, step tread on ceiling
-        for (int s = 0; s < h.steps; s++) {
-            Renderer::Wall ew{};
-            ew.nodeID1 = fallBase + s*2 + 1;  // right (normal faces toward base)
-            ew.nodeID2 = fallBase + s*2 + 0;  // left
-            ew.height = stepHeight * scale;
-            ew.offset = -origin;
-
-            ew.textureID = texture;
-            ew.surfaces[WALL_SURFACE_FRONT] = h.surfaces[STAIRCASE_SURFACE_STEPFALL];
-            ew.surfaces[WALL_SURFACE_CEILING] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            ew.surfaces[WALL_SURFACE_FLOOR] = h.surfaces[STAIRCASE_SURFACE_STEPTOP];
-            uint16_t riserFlags = WALL_FLAG_BACKCULLED | WALL_FLAG_CEILING_BACK;
-            if (s == 0) riserFlags |= WALL_FLAG_FLOOR_BACK;
-            else riserFlags |= WALL_FLAG_FLOOR_FRONT;
-            ew.flags = riserFlags;
-            batch.walls.append(ew);
-        }
-    }
-}
-
 /*****************************************************************************/
 void Map::passLights(Batch & batch, uint16_t contents)
 {
@@ -839,7 +736,6 @@ MapState Map::captureState() const
     s.doors      = doors;
     s.lifts      = lifts;
     s.sprites    = sprites;
-    s.staircases = staircases;
     s.lights     = lights;
     s.speakers   = speakers;
     s.paths      = paths;
@@ -857,7 +753,6 @@ void Map::restoreState(const MapState & s)
     doors      = s.doors;
     lifts      = s.lifts;
     sprites    = s.sprites;
-    staircases = s.staircases;
     lights     = s.lights;
     speakers   = s.speakers;
     paths      = s.paths;
@@ -875,7 +770,6 @@ bool operator==(const MapState & a, const MapState & b)
     if (a.doors      != b.doors)      return false;
     if (a.lifts      != b.lifts)      return false;
     if (a.sprites    != b.sprites)    return false;
-    if (a.staircases != b.staircases) return false;
     if (a.lights     != b.lights)     return false;
     if (a.speakers   != b.speakers)   return false;
     if (a.paths      != b.paths)      return false;

@@ -27,6 +27,8 @@
 
 #include <functional>
 
+class DlgStaircase;
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -74,8 +76,6 @@ public:
     void updateLiftTexture();
     void updateSpriteProperties();
     void updateSpriteTexture();
-    void updateStaircaseProperties();
-    void updateStaircaseTexture();
     void updateLightProperties();
     void updateSpeakerProperties();
     void updatePathProperties();
@@ -119,13 +119,15 @@ private:
     void createRenderWindow();
     void createNetworkWindow();
 
+    DlgStaircase * dlgStaircase;
+    void generateStaircase();
+
     QShortcut * shortcutEditNodes;
     QShortcut * shortcutEditWalls;
     QShortcut * shortcutEditSubmaps;
     QShortcut * shortcutEditDoors;
     QShortcut * shortcutEditLifts;
     QShortcut * shortcutEditSprites;
-    QShortcut * shortcutEditStaircases;
     QShortcut * shortcutEditLights;
     QShortcut * shortcutEditSpeakers;
     QShortcut * shortcutEditDelete;
@@ -150,7 +152,6 @@ private slots:
     void on_setDoorMode();
     void on_setLiftMode();
     void on_setSpriteMode();
-    void on_setStaircaseMode();
     void on_setLightMode();
     void on_setSpeakerMode();
     void on_deleteCurrent();
@@ -171,7 +172,6 @@ private slots:
     void on_listNodes_itemSelectionChanged();
     void on_pushNodeAddSubmap_clicked();
     void on_pushNodeAddDoor_clicked();
-    void on_pushNodeAddStaircase_clicked();
     void on_pushNodeAddLight_clicked();
     void on_pushNodeAddSprite_clicked();
     void on_pushNodeAddSpeaker_clicked();
@@ -251,14 +251,6 @@ private slots:
     void on_spinSpriteTexture_valueChanged(int arg1);
     void on_pushSpriteDelete_clicked();
 
-    void on_spinStaircasePan_valueChanged(double arg1);
-    void on_spinStaircaseHeight_valueChanged(double arg1);
-    void on_spinStaircaseWidth_valueChanged(double arg1);
-    void on_spinStaircaseLength_valueChanged(double arg1);
-    void on_spinStaircaseSteps_valueChanged(int arg1);
-    void on_comboStaircaseTexture_currentIndexChanged(int index);
-    void on_wdgStaircaseSurface_surfaceChanged(const Surface & surface);
-    void on_pushStaircaseDelete_clicked();
 
     void on_pushLightColorA_clicked();
     void on_pushLightColorB_clicked();
@@ -392,6 +384,7 @@ private slots:
     void on_actionSplit3_triggered();
     void on_actionMerge_triggered();
     void on_actionCollapse_triggered();
+    void on_actionGenerateStaircase_triggered();
 
     void on_actionUndo_triggered();
     void on_actionRedo_triggered();

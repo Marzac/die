@@ -22,6 +22,8 @@ set(SOURCES
     wdgtextureselector.cpp
     wdgtextureview.cpp
     wdgutilities.cpp
+    tools.cpp
+    dlgstaircase.cpp
     ../common/engine/renderer.cpp
     ../common/engine/renderer_config.cpp
     ../common/engine/audio.cpp
