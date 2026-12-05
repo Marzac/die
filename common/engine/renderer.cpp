@@ -894,7 +894,6 @@ Renderer::Cap2D Renderer::capFloorHeight(const Context & state, const Strip & st
     const Segment & s = segments[strip.wallId];
 
 // Surface slope along the ray
-// Away from the wall is towards the camera on the near side, away from it on the far side
     float rise = (nodes[w.nodeID2].pos.y() - nodes[w.nodeID1].pos.y()) * s.invLen;
     float drop = (back ? w.floorBackDrop : w.floorFrontDrop) * 0x1p-3;
     if (back != strip.back) drop = -drop;
@@ -913,7 +912,7 @@ Renderer::Cap2D Renderer::capCeilingHeight(const Context & state, const Strip & 
     const Wall & w = walls[strip.wallId];
     const Segment & s = segments[strip.wallId];
 
-// Same as capFloorHeight, along the top edge and from the ceiling drops
+// Surface slope along the ray
     float rise = (nodes[w.nodeID2].pos.y() - nodes[w.nodeID1].pos.y() + w.slant) * s.invLen;
     float drop = (back ? w.ceilingBackDrop : w.ceilingFrontDrop) * 0x1p-3;
     if (back != strip.back) drop = -drop;
@@ -961,7 +960,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
     float heightAbove = state.viewpoint.y() - cap.h0;
     bool below = heightAbove > 0.0f;
 
-// Far to near: down from scanTop when the camera is above the plane, up from scanBot - 1 otherwise
+// Far to near: down from scanTop or up from scanBot - 1
     int yStart = below ? scanTop : scanBot - 1;
     int yInc = below ? 1 : -1;
     int yEnd = below ? scanBot : scanTop - 1;
@@ -1035,7 +1034,7 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
                        : std::clamp(yAoEndRaw, yEnd, yStart);
     }
 
-// Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
+// Mipmap level from the texels per pixel, the larger of per column and per row
     int mmMax = (flags & Renderer::FLAG_MIPMAPPING) ? t.mmLevels - 1 : 0;
 // Bias applied to the rates, so the level ends in setLevel match
     float mmRate = SurfaceMipmapScale * std::max(fabsf(uScale), fabsf(vScale)) / (state.lensFactor * state.projectionX);
@@ -1267,8 +1266,8 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
     __m128 bleedLight = _mm_add_ps(glowLocal, sl.bleedEnv);
     __m128 glowBled = _mm_mul_ps(_mm_mul_ps(bleedLight, bleedLight), bleed);     // constant along the strip
 
-// Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
-// A column turns the ray by cos²(pan) / projX, stretched along the wall at grazing incidence
+// Mipmap level from the texels per pixel, the larger of per column and per row
+// A column turns the ray by cos²(pan) / projX, stretched along the wall
     int level = 0;
     if (flags & Renderer::FLAG_MIPMAPPING) {
         const Segment & seg = segments[strip.wallId];
@@ -1413,7 +1412,8 @@ Renderer::Levels Renderer::probeLevels(const QVector3D & pos, float pan)
     state.horizon = 0.0f;
     castStrips(state);
 
-// Walk from the furthest wall to the closest, a wall hides the planes it crosses
+// Walk from the furthest wall to the closest
+// Planes crossing a wall are ended at the wall
     static constexpr int PlanesMax = 2 * StripsMax;
     Cap3D found[PlanesMax];
     int foundCount = 0;
@@ -1451,7 +1451,7 @@ Renderer::Cap3D Renderer::capPlane(const Context & state, const Strip & strip, b
     const Segment & s = segments[strip.wallId];
     Cap2D cap = ceiling ? capCeilingHeight(state, strip, back) : capFloorHeight(state, strip, back);
 
-// Plane gradient: rise along the wall edge, drop away from it on the surface side
+// Compute plane gradient using wall edge and drop factor
     float rise = (nodes[w.nodeID2].pos.y() - nodes[w.nodeID1].pos.y() + (ceiling ? w.slant : 0.0f)) * s.invLen;
     float drop = ceiling ? (back ? w.ceilingBackDrop : w.ceilingFrontDrop)
                          : (back ? w.floorBackDrop : w.floorFrontDrop);
