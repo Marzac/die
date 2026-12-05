@@ -966,12 +966,13 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
                        : std::clamp(yAoEndRaw, yEnd, yStart);
     }
 
-// Mipmap level from the texels per column, adjacent * mmRate: < 1: 0, < 2: 1, < 4: 2...
+// Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
     int mmMax = (flags & Renderer::FLAG_MIPMAPPING) ? t.mmLevels - 1 : 0;
     float mmRate = std::max(fabsf(uScale), fabsf(vScale)) / (state.casterPC * state.casterProjectionX);
+    float mmRateAlong = std::max(fabsf(uRay0), fabsf(vRay0)) * invProj / fabsf(opposite);
 
     auto levelAt = [&](float adjacent) -> int {
-        float rate = adjacent * mmRate;
+        float rate = std::max(adjacent * mmRate, adjacent * adjacent * mmRateAlong);
         if (!(rate >= 1.0f)) return 0;
         return std::min(highestBit((uint32_t) std::min(rate, 0x1p30f)) + 1, mmMax);
     };
@@ -989,8 +990,9 @@ void Renderer::vplaneDraw(Context & state, const Strip & strip, uint16_t sID, in
         size = t.size >> newLevel;
         tex = &t.pixels[t.mmOffsets[newLevel] + s.id * (t.block >> (2 * newLevel))];
         if (!newLevel) {yLevelEnd = yEnd; return;}
-    // Same inversion as the AO boundary
-        float adjacent = (float) (1 << (newLevel - 1)) / mmRate;
+    // Where the level ends, then to a row as for the AO boundary
+        float threshold = (float) (1 << (newLevel - 1));
+        float adjacent = std::min(threshold / mmRate, sqrtf(threshold / mmRateAlong));
         float yTarget = state.casterHorizon - 1.0f + state.casterProjectionY * (opposite / adjacent - slopePC);
         int yLevelEndRaw = (int) std::clamp(yTarget, -2.0f, frameResoY + 1.0f);
         yLevelEnd = below ? std::clamp(yLevelEndRaw, yFrom, yEnd) : std::clamp(yLevelEndRaw, yEnd, yFrom);
@@ -1193,11 +1195,18 @@ void Renderer::vstripDraw(Context & state, const Strip & strip)
     __m128 bleedLight = _mm_add_ps(glowLocal, sl.bleedEnv);
     __m128 glowBled = _mm_mul_ps(_mm_mul_ps(bleedLight, bleedLight), bleed);     // constant along the strip
 
-// Mipmap level from the texels per row, vStep: < 1: 0, < 2: 1, < 4: 2...
+// Mipmap level from the texels per pixel, the larger of per column and per row: < 1: 0, < 2: 1, < 4: 2...
+// A column turns the ray by cos²(pan) / projX, stretched along the wall at grazing incidence
     int level = 0;
-    uint32_t vStepAbs = (uint32_t) std::abs(vStep);
-    if ((flags & Renderer::FLAG_MIPMAPPING) && vStepAbs >= 0x10000)
-        level = std::min(highestBit(vStepAbs) - 15, t.mmLevels - 1);
+    if (flags & Renderer::FLAG_MIPMAPPING) {
+        const Segment & seg = segments[strip.wallId];
+        float incidence = fabsf(state.casterRayX * seg.deltaZ - state.casterRayZ * seg.deltaX) * seg.invLen;
+        float rowRate = fabsf((float) vStep) * 0x1p-16f;
+        float colRate = strip.dist * fabsf(uScale) / (state.casterPC * state.casterPC * state.casterProjectionX * std::max(incidence, 0x1p-20f));
+        float rate = std::max(rowRate, colRate);
+        if (rate >= 1.0f)
+            level = std::min(highestBit((uint32_t) std::min(rate, 0x1p30f)) + 1, t.mmLevels - 1);
+    }
     vFixed >>= level;
     vStep >>= level;
     uint16_t mask = t.mask >> level;
