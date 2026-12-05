@@ -346,7 +346,12 @@ void Renderer::render(Viewpoint & vp)
     if (flags & Renderer::FLAG_MULTITHREADING) renderConcurrent();
     else renderChunk(renderStates[0], 0, frameResoX);
 
-// Post-fx
+    postFX();
+}
+
+/*****************************************************************************/
+void Renderer::postFX()
+{
     if (flags & Renderer::FLAG_MOTIONBLUR) {
         uint16_t blend = motionBlurFactor * 256.0f * 0.01f;
         motionBlurSSE4(frame, frameLast, blend, frameResoX * frameResoY);
