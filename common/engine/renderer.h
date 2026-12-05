@@ -488,6 +488,10 @@ private:
     /// \brief Index of the highest set bit (x > 0)
     static int highestBit(uint32_t x);
 
+// Post-processing
+    /// \brief Motion blur, vignette and gamma on the frame, as flagged
+    void postFX();
+
 // Probing
     /// \brief Floor / ceiling plane of a wall side, in world space
     Cap3D capPlane(const Context & state, const Strip & strip, bool back, bool ceiling);
