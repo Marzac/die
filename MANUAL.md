@@ -84,7 +84,7 @@ Flags control its behaviour: autoplay on map load, triggering, toggling, looping
 
 ## Advanced objects
 
-Submaps, staircases, doors and lifts are all built on top of the same nodes and walls described above: they are generated as ordinary
+Submaps, doors and lifts are all built on top of the same nodes and walls described above: they are generated as ordinary
 walls (and, for submaps, a whole nested scene) when the map is passed into a batch (see below), but the designer edits them through their
 own higher-level parameters.
 
@@ -99,13 +99,6 @@ places, sizes and orientations without duplicating it.
 Submaps can nest: a submap may hold submaps of its own, and each level adds its placement to its parent's, so a grandchild follows
 every origin, pan and scale above it. A submap file may carry its own texture strip, or leave it out (an option when saving a submap in
 Waller) and use its parent's strip instead.
-
-### Staircase
-
-A staircase is generated from a single node (its base) plus a handful of parameters: a pan (orientation), an overall height and length
-(the total rise and run), a width, and a number of steps. From these, the renderer builds the full flight automatically — one riser and
-one tread per step, plus side walls — evenly spaced along the run. Three surfaces can be textured separately: the riser faces (step-fall),
-the tread tops (step-top), and the sides of the staircase.
 
 ### Door
 
@@ -127,10 +120,10 @@ trip then stops), plus runtime flags tracking whether it is currently going, ret
 ## Batches
 
 The map geometry and its rendering objects are compiled into batches: self-contained lists of nodes, walls, lights and texture strips in
-world space, with doors, lifts, staircases and sprites already turned into walls. Each frame, the renderer is emptied and the batches are
+world space, with doors, lifts and sprites already turned into walls. Each frame, the renderer is emptied and the batches are
 appended to it.
 
-The consumer can pick what goes in a batch with a content mask (walls, doors, lifts, staircases, sprites, still or animated lights), from a
+The consumer can pick what goes in a batch with a content mask (walls, doors, lifts, sprites, still or animated lights), from a
 map's own objects or from its submaps. An editor can put everything in one batch; a game can split the scene by how often
 it changes, and share some batches with its collisions. Passing never changes a map: the animations advance in its update.
 
@@ -246,6 +239,19 @@ left unchanged, 1.0 = full curve applied). This pushes dark tones darker and bri
 per channel for basic color grading.
 
 ## Advanced tools
+
+### Staircase generator
+
+The Tools menu holds generators that build ordinary nodes and walls: once generated, the result is plain geometry, edited like any other
+walls. Generate staircase builds a flight of steps centered on the selected node (or on the top view cursor when no node is selected), from
+a pan (orientation), an overall height and length (the total rise and run), a width, and a number of steps: one riser per step, stepped side
+walls, and a back wall. Two options blend it into the room: floor around projects a floor outward from the sides, the back wall and the
+bottom riser, at the base; ceiling around closes the sides up to the top with extra two-sided walls standing on the steps, and projects a
+ceiling outward from them and from the back wall, at the top height, like stairs climbing through an opening in the upper floor; the top
+step then takes the ceiling texture, as the walls around it carry one ceiling surface for both sides. Five surfaces are set separately in
+the dialog: the riser faces (step fall), the tread tops (step top), the sides, the floor and the ceiling. The dialog stays open, so a
+texture picked in the texture selector goes to the surface shown in the dialog. The generated nodes and walls come out selected, ready to be
+moved, rotated or retextured.
 
 ### Tags
 
