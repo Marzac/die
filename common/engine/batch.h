@@ -47,7 +47,7 @@ public:
     void clear();
 
     /// \brief Append a node, return its index in the batch
-    uint16_t nodeAdd(const QVector3D & pos, uint16_t flags);
+    uint16_t nodeAdd(const QVector3D & pos);
 
     /// \brief Index of a texture in the batch, added on first use
     uint16_t textureAdd(const Texture & texture);
