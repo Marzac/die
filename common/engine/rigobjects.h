@@ -16,9 +16,10 @@
 #include <stdint.h>
 
 static constexpr int RIG_BONE_IMAGES_MAX = 4;   ///< Front, Right, Back, Left
-static constexpr int RIG_UNSELECTED      = -1;
+static constexpr int RIG_UNSELECTED      = -1; ///< no joint or bone selected
 
 /*****************************************************************************/
+/// \brief Joint flags
 typedef enum : uint16_t {
     JOINT_FLAG_FREE         = 0x0000,
     JOINT_FLAG_USED         = 0x0001,
@@ -31,14 +32,15 @@ typedef struct {
     QVector3D pos;          ///< rest position, as authored in the editor
     QVector3D apos;         ///< animation state, interpolated every frame
 
-    uint16_t flags;
-    bool selected;
+    uint16_t flags; ///< JOINT_FLAGS
+    bool selected; ///< in the editor
 } Joint;
 
 /*****************************************************************************/
+/// \brief Bone flags
 typedef enum : uint16_t {
     BONE_FLAG_FREE          = 0x0000,
-    BONE_FLAG_INVISIBLE     = 0x0001,
+    BONE_FLAG_INVISIBLE     = 0x0001, ///< editor only, still drawn
     BONE_FLAG_MIRROR        = 0x0002,   ///< flip the image horizontally (left / right reuse)
     BONE_FLAG_ROTATE        = 0x0004,   ///< flesh width foreshortens with the view angle
 } BONE_FLAGS;
@@ -58,8 +60,8 @@ typedef struct {
     uint16_t images[RIG_BONE_IMAGES_MAX];   ///< per-arc image ids: 0 Front, 1 Right, 2 Back, 3 Left
     uint16_t imageCount;    ///< number of arcs in use, from the front (0..4)
 
-    uint16_t flags;
-    bool selected;
+    uint16_t flags; ///< BONE_FLAGS
+    bool selected; ///< in the editor
 } Bone;
 
 #endif // RIGOBJECTS_H

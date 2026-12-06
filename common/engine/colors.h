@@ -154,7 +154,7 @@ inline __m128 vectorLinearSSE4(__m128 color1, __m128 color2, float t)
 /**
     \brief Unpack a packed ARGB color into a normalised 4-float vector
     \param color packed 8-bit ARGB color
-    \return color vector (components in 0.0 .. ~1.0, scaled by 1/256)
+    \return color vector (components in 0.0 .. ~1.0, scaled by 1/256), lanes B, G, R, A
 */
 inline __m128 unpackColorToVectorSSE4(uint32_t color)
 {
@@ -169,7 +169,7 @@ inline __m128 unpackColorToVectorSSE4(uint32_t color)
     \brief Unpack a packed ARGB color into a scaled 4-float vector
     \param color packed 8-bit ARGB color
     \param scale scale factor applied to all components
-    \return color vector (components in 0.0 .. ~scale)
+    \return color vector (components in 0.0 .. ~scale), lanes B, G, R, A
 */
 inline __m128 unpackColorToVectorScaledSSE4(uint32_t color, float scale)
 {
@@ -182,7 +182,7 @@ inline __m128 unpackColorToVectorScaledSSE4(uint32_t color, float scale)
 
 /**
     \brief Pack a normalised 4-float color vector into a packed ARGB color
-    \param color color vector (components in 0.0 .. 1.0)
+    \param color color vector (components in 0.0 .. 1.0), lanes B, G, R, A
     \return packed 8-bit ARGB color (saturated)
 */
 inline uint32_t packVectorToColorSSE4(__m128 color)

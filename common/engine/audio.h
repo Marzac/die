@@ -16,9 +16,15 @@
 #include <QAudioListener>
 #include <QSpatialSound>
 
+/*****************************************************************************/
+/**
+    \brief Spatial audio: one engine, one listener, the built-in sounds
+    Without a usable output device, init() leaves everything null and the sounds stay silent.
+*/
 class Audio
 {
 public:
+    /// \brief No engine, see init()
     Audio();
 
     /// \brief Initialise the audio engine and load the built-in sounds
@@ -37,9 +43,10 @@ public:
     /// \brief Stop and release a spatial sound
     void soundUnload(QSpatialSound * sound);
 
-    QAudioEngine * audioEngine;
-    QAudioListener * audioListener;
+    QAudioEngine * audioEngine; ///< stereo, 48 kHz, distances in world units
+    QAudioListener * audioListener; ///< placed by the game, at the camera
 
+// Built-in sounds, played by the doors
     QSpatialSound * soundDoorOpen;
     QSpatialSound * soundDoorClose;
     QSpatialSound * soundDoorLocked;

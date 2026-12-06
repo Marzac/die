@@ -61,7 +61,7 @@ inline void motionBlurSSE4(uint32_t * frame, uint32_t * previous, uint16_t blend
 
 /*****************************************************************************/
 /**
-    \brief Fade the frame towards a solid color
+    \brief Fade the frame towards a solid color (unused)
     \param frame frame to fade, in place
     \param size number of pixels (the trailing size % 4 pixels are untouched)
     \param color packed ARGB target color
@@ -117,7 +117,7 @@ inline void darken4SSE4(uint32_t * p0, uint32_t * p1, uint32_t * p2, uint32_t * 
 // Load 4 uint32_t pixels into 128-bit register
     __m128i pixels = _mm_set_epi32(*p3, *p2, *p1, *p0);
 
-// Convert to 4x (A,R,G,B) in 16-bit lanes
+// Unpack to 16-bit lanes (B,G,R,A per pixel)
     __m128i lo = _mm_unpacklo_epi8(pixels, _mm_setzero_si128()); // pixels 0 + 1
     __m128i hi = _mm_unpackhi_epi8(pixels, _mm_setzero_si128()); // pixels 2 + 3
 
@@ -145,6 +145,7 @@ inline void darken4SSE4(uint32_t * p0, uint32_t * p1, uint32_t * p2, uint32_t * 
     \param height frame height, in pixels
     \param inner_radius radius where the darkening starts, in pixels
     \param outer_radius radius where the frame turns black, in pixels
+    \note mirrored by quadrant: with an odd size, the middle row or column is untouched
 */
 inline void vignetteSSE4(uint32_t * frame, size_t width, size_t height, int inner_radius, int outer_radius)
 {
@@ -185,13 +186,13 @@ inline void vignetteSSE4(uint32_t * frame, size_t width, size_t height, int inne
 
 /*****************************************************************************/
 /**
-    \brief Apply a per-channel smoothstep tone curve
-    \param frame frame to tone, in place
+    \brief Apply a per-channel smoothstep tone curve: q = c * k, c = 3q² - 2q³ (c in 0.0 .. 1.0)
+    \param frame frame to tone, in place, alpha kept
     \param width frame width, in pixels
     \param height frame height, in pixels
     \param ks per-channel gains {kr, kg, kb} (1.0 = full smoothstep)
+    \note above 1.0 the curve folds back: the brightest values get darker
 */
-// ks = {kr, kg, kb}; applies per-channel smoothstep: q = c*k, c = 3q² - 2q³
 inline void gammaSSE4(uint32_t * frame, size_t width, size_t height, float ks[3])
 {
     const __m128 vkr     = _mm_set1_ps(ks[0]);

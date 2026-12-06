@@ -14,7 +14,7 @@
 
 #include <stdint.h>
 
-#define GAMEPAD_DEVICES_MAX 4
+#define GAMEPAD_DEVICES_MAX 4 ///< controllers polled, as xinput
 
 // Button masks, xinput bit layout
 typedef enum : uint16_t {
@@ -34,9 +34,16 @@ typedef enum : uint16_t {
     GAMEPAD_BUTTON_Y = 0x8000,
 } GAMEPAD_BUTTONS;
 
+/*****************************************************************************/
+/**
+    \brief One game controller, polled by update()
+    Same layout on Windows (xinput) and Linux (evdev, Y axes flipped to match).
+*/
 class Gamepad
 {
 public:
+    /// \brief Released state, not detected
+    /// \param id controller slot (0 .. GAMEPAD_DEVICES_MAX - 1)
     Gamepad(int id);
 
     /// \brief Poll the controller state (axes, buttons, presence)
@@ -49,20 +56,24 @@ public:
     */
     void feedback(float left, float right);
 
-    int id;
+    int id; ///< controller slot
+
+// Sticks: -1.0 .. 1.0 past the dead zone, right and up positive
     float leftX;
     float leftY;
     float rightX;
     float rightY;
+// Triggers: 0.0 .. 1.0 past the dead zone
     float leftTrigger;
     float rightTrigger;
 
-    uint32_t buttons;
-    uint32_t toggled;
-    uint32_t pressed;
-    uint32_t released;
+// GAMEPAD_BUTTONS masks
+    uint32_t buttons; ///< held
+    uint32_t toggled; ///< changed since the last update()
+    uint32_t pressed; ///< went down since the last update()
+    uint32_t released; ///< went up since the last update()
 
-    bool detected;
+    bool detected; ///< connected
 
 private:
     /// \brief Apply the dead-zone and normalise a raw thumb-stick axis
