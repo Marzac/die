@@ -28,8 +28,9 @@ typedef struct {
     float rayStrength;      ///< ray intensity (0.0 .. 1.0)
 } Sun;
 
+/// \brief Fog flags
 typedef enum {
-    FOG_FLAG_ENABLE = 0x0001,
+    FOG_FLAG_ENABLE = 0x0001, ///< fog drawn
 } FOG_FLAGS;
 
 /**
@@ -51,6 +52,7 @@ typedef struct {
 } Glowmap;
 
 /*****************************************************************************/
+// Equality, for the map undo history
 inline bool operator==(const Sun & a, const Sun & b)
 {
     return a.hour == b.hour &&
@@ -76,9 +78,13 @@ inline bool operator==(const Glowmap & a, const Glowmap & b)
 }
 
 /*****************************************************************************/
+/**
+    \brief Environment of the scene, pushed to the renderer each frame
+*/
 class Env
 {
 public:
+    /// \brief Default environment, see init()
     Env();
 
     /// \brief Set the default sun, fog & glow map properties
@@ -90,9 +96,9 @@ public:
     /// \brief Push the environment properties to the renderer
     void pass();
 
-    Sun sun;
-    Fog fog;
-    Glowmap glowmap;
+    Sun sun; ///< sun lighting
+    Fog fog; ///< distance fog
+    Glowmap glowmap; ///< light grid
 };
 
 #endif // ENV_H

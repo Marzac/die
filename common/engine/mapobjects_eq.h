@@ -15,7 +15,11 @@
 #include "mapobjects.h"
 #include <cstring>
 
+// Equality for the editor undo history:
+// the selection and the animation state flags are ignored
+
 /*****************************************************************************/
+// Animation state flags, set while playing
 static constexpr uint16_t DOOR_FLAGS_RUNTIME    = DOOR_FLAG_OPENING
                                                 | DOOR_FLAG_CLOSING
                                                 | DOOR_FLAG_SHAKING;
@@ -113,6 +117,7 @@ inline bool operator==(const Light& a, const Light& b)
            a.colorA   == b.colorA   &&
            a.colorB   == b.colorB   &&
            a.strength == b.strength &&
+           a.falloff == b.falloff &&
            a.speed    == b.speed    &&
            a.anim     == b.anim     &&
            a.tag      == b.tag      &&

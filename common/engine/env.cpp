@@ -55,6 +55,7 @@ void Env::pass()
     float da = pi * sun.angle / 12.0f;
 
     renderer.sunRayDirection = -QVector3D(sinf(ha) * cosf(da), -cosf(ha) * cosf(da), sinf(da));
+    renderer.sunRayColor = sun.rayColor;
     renderer.sunRayStrength = sun.rayStrength;
     renderer.sunAmbient = sun.ambientColor;
     renderer.sunAmbientStrength = sun.ambientStrength;
@@ -64,7 +65,9 @@ void Env::pass()
     renderer.fogFarColor = fog.color;
     renderer.fogFlags = fog.flags;
 
-// Glow map: only on change, a new resolution reallocates it and both rebuild the still lights
-    if (renderer.getGlowmapReso() != glowmap.reso) renderer.setGlowmapReso(glowmap.reso);
-    if (renderer.getGlowmapArea() != glowmap.area) renderer.setGlowmapArea(glowmap.area);
+    if (renderer.getGlowmapReso() != glowmap.reso)
+        renderer.setGlowmapReso(glowmap.reso);
+
+    if (renderer.getGlowmapArea() != glowmap.area)
+        renderer.setGlowmapArea(glowmap.area);
 }

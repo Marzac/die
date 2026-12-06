@@ -50,11 +50,23 @@ bool Tags::load(const QString & filename)
         } else if (c == '\t' || c == '\n' || c == '\r' || c == ' ') {
             continue;
         } else if (c == 'G') {
+        // One line: name up to the comma, then the value (may be empty), any line ending
+            char line[TAG_NAME_MAX + TAG_VALUE_MAX + 8] = "";
+            if (!fgets(line, sizeof(line), file)) break;
+            if (!strchr(line, '\n')) skipLine(file);
+            line[strcspn(line, "\r\n")] = 0;
+
+            char * comma = strchr(line, ',');
+            const char * value = comma ? comma + 1 : "";
+            if (comma) *comma = 0;
+            const char * name = line + strspn(line, " \t");
+            value += strspn(value, " \t");
+            if (!name[0]) continue;
+
             Tag t;
             memset(&t, 0, sizeof(Tag));
-            int n = fscanf(file, " %31[^,\n], %127[^\n]", t.name, t.value);
-            if (n < 1) { skipLine(file); continue; }
-            t.name[TAG_NAME_MAX] = t.value[TAG_VALUE_MAX] = 0;
+            strncpy(t.name, name, TAG_NAME_MAX);
+            strncpy(t.value, value, TAG_VALUE_MAX);
 
             int id = findByName(t.name);
             if (id) {

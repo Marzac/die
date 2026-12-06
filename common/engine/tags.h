@@ -17,9 +17,9 @@
 #include <stdio.h>
 #include <stdint.h>
 
-static constexpr int TAG_NAME_MAX  = 31;
-static constexpr int TAG_VALUE_MAX = 127;
-static constexpr int TAG_COUNT_MAX = 65535;
+static constexpr int TAG_NAME_MAX  = 31; ///< characters, without the terminator
+static constexpr int TAG_VALUE_MAX = 127; ///< same
+static constexpr int TAG_COUNT_MAX = 65535; ///< ids fit in the objects' uint16_t tag
 
 /*****************************************************************************/
 /**
@@ -38,6 +38,7 @@ typedef struct {
 class Tags
 {
 public:
+    /// \brief Empty database, see init()
     Tags();
 
     /// \brief Clear the database and forget the current path
@@ -79,10 +80,11 @@ public:
     /// \brief Value of a tag, "" for id 0 or out of range ids
     const char * valueForTag(uint16_t tag) const;
 
-    QString path;
-    QList<Tag> tags;
+    QString path; ///< file last loaded or saved
+    QList<Tag> tags; ///< tag id - 1 is the index
 
 private:
+    /// \brief Read up to the end of the line
     static void skipLine(FILE * file);
 };
 
