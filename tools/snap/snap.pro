@@ -18,6 +18,7 @@ SOURCES += \
     $$ENGINE/map.cpp \
     $$ENGINE/map_io.cpp \
     $$ENGINE/batch.cpp \
+    $$ENGINE/culler.cpp \
     $$ENGINE/striper.cpp \
     $$ENGINE/tags.cpp \
     $$ENGINE/env.cpp \
