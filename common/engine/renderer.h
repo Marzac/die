@@ -205,10 +205,13 @@ public:
 
     /// \brief Horizontal field of view, in degrees
     void setFOVAngle(float angle);
+    float getFOVAngle();
     /// \brief Near clip distance, in world units
     void setFOVDistanceNear(float distance);
+    float getFOVDistanceNear();
     /// \brief Far clip distance, in world units
     void setFOVDistanceFar(float distance);
+    float getFOVDistanceFar();
 
     /// \brief Pick the wall at a frame position during the next render()
     void clickRegister(int x, int y);
@@ -416,7 +419,11 @@ private:
     QList<BoundingBox> glowmapDirtyBoxes;   ///< cells to redraw this frame
     QList<BoundingBox> glowmapDirtyLast;    ///< cells reached by the moving lights last frame
 
-    float * panTable;           ///< pan angle per column, lens corrected
+    typedef struct {
+        float pan;
+        float lens;
+    } PanLens;
+    PanLens * panLensTable;           ///< pan angle & lens correction factor per column
 
 // Allocation
     /// \brief Empty object pools of the given sizes
