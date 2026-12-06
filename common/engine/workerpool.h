@@ -25,9 +25,11 @@
 class WorkerPool
 {
 public:
-    static constexpr unsigned WorkersMax = 8;
+    static constexpr unsigned WorkersMax = 8; ///< thread cap, also sizes the renderer contexts
 
+    /// \brief One thread per hardware thread, up to WorkersMax
     WorkerPool();
+    /// \brief Finish the queued jobs, then join the threads
     ~WorkerPool();
 
     /// \brief Add a job to the pool (jobs may run in any order)
@@ -41,17 +43,17 @@ public:
 
 private:
     std::vector<std::thread> workers;
-    std::vector<std::function<void()>> jobs;
+    std::vector<std::function<void()>> jobs; ///< queued, taken from the back
 
-    std::mutex queueMutex;
+    std::mutex queueMutex; ///< guards the jobs and the counters
 
-    std::condition_variable jobCV;
-    std::condition_variable waitCV;
+    std::condition_variable jobCV; ///< wakes a worker: a job or stop
+    std::condition_variable waitCV; ///< wakes waitAll(): all jobs done
 
-    bool stop;
-    int jobsPrepared;
-    int jobsUnfinished;
-    int activeWorkers;
+    bool stop; ///< set by the destructor
+    int jobsPrepared; ///< queued, not started
+    int jobsUnfinished; ///< queued or running
+    int activeWorkers; ///< threads started
 };
 
 #endif // WORKERPOOL_H

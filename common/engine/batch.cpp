@@ -37,9 +37,9 @@ uint16_t Batch::nodeAdd(const QVector3D & pos)
 
 uint16_t Batch::textureAdd(const Texture & texture)
 {
-// The same strip passed twice (a map in two passes) is registered once
     for (int i = 0; i < textures.count(); i++)
-        if (textures[i].pixels == texture.pixels) return (uint16_t)i;
+        if (textures[i].pixels == texture.pixels)
+            return (uint16_t)i;
     textures.append(texture);
     return (uint16_t)(textures.count() - 1);
 }
