@@ -137,7 +137,7 @@ void Map::updateAllDoors(float dt)
             if (d.pan <= 0.0f) {
                 d.pan = 0.0f;
                 d.flags &= ~DOOR_FLAG_CLOSING;
-                playSoundAt(audio.soundDoorClose, nodes[d.nodeID].pos);
+                playSoundAt(audio.soundDoorClose, getAbsCoords(nodes[d.nodeID].pos));
             }
 
         }else if (d.flags & DOOR_FLAG_SHAKING) {
@@ -186,6 +186,7 @@ void Map::performAction(const QVector3D & pos)
     constexpr float doorTriggerRadius2 = 24.0f * 24.0f;
     constexpr float speakerTriggerRadius2 = 24.0f * 24.0f;
 
+// The submaps compare in world space too: their placement is set by passSubmaps()
     for (int i = 0; i < maps.count(); i++)
         maps[i].performAction(pos);
 
@@ -195,7 +196,7 @@ void Map::performAction(const QVector3D & pos)
     for (int i = 0; i < doors.count(); i++) {
         Door & d = doors[i];
         Node & n = nodes[d.nodeID];
-        QVector3D dp = n.pos - pos;
+        QVector3D dp = getAbsCoords(n.pos) - pos;
         float d2 = dp.lengthSquared();
         if (d2 > dist) continue;
         dist = d2; dID = i;
@@ -205,7 +206,7 @@ void Map::performAction(const QVector3D & pos)
         Door & d = doors[dID];
         if (d.flags & DOOR_FLAG_LOCKED) {
             doorShake(dID);
-            playSoundAt(audio.soundDoorLocked, nodes[d.nodeID].pos);
+            playSoundAt(audio.soundDoorLocked, getAbsCoords(nodes[d.nodeID].pos));
 
         }else if (d.pan == 1.0f) {
             doorClose(dID);
@@ -222,7 +223,7 @@ void Map::performAction(const QVector3D & pos)
     for (int i = 0; i < speakers.count(); i++) {
         Speaker & a = speakers[i];
         Node & n = nodes[a.nodeID];
-        QVector3D dp = n.pos - pos;
+        QVector3D dp = getAbsCoords(n.pos) - pos;
         float d2 = dp.lengthSquared();
         if (d2 > dist) continue;
         dist = d2; aID = i;
@@ -252,7 +253,7 @@ void Map::doorOpen(uint16_t dId)
     if (dId >= doors.count()) return;
     Door & d = doors[dId];
     d.flags |= DOOR_FLAG_OPENING;
-    playSoundAt(audio.soundDoorOpen, nodes[d.nodeID].pos);
+    playSoundAt(audio.soundDoorOpen, getAbsCoords(nodes[d.nodeID].pos));
 }
 
 void Map::doorClose(uint16_t dId)
@@ -301,13 +302,13 @@ void Map::speakerApplyFlags(uint16_t sId)
     if (sId >= speakers.count()) return;
     Speaker & a = speakers[sId];
 
+    if (sId >= sounds.count()) return;
     QSpatialSound * s = sounds[sId];
     if (!s) return;
 
-    s->setPosition(nodes[a.nodeID].pos);
+    speakerPlace(sId);
     s->setVolume(a.volume);
     s->setSize(a.size);
-    s->setRotation(QQuaternion::fromAxisAndAngle(0.0f, 1.0f, 0.0f, a.pan));
 
     if (a.flags & SPEAKER_FLAG_OMNI) s->setDirectivity(0.0f);
         else s->setDirectivity(0.80f);
@@ -315,6 +316,18 @@ void Map::speakerApplyFlags(uint16_t sId)
         else s->setLoops(1);
     if (a.flags & SPEAKER_FLAG_AUTOPLAY) s->setAutoPlay(true);
         else s->setAutoPlay(false);
+}
+
+void Map::speakerPlace(uint16_t sId)
+{
+    if (sId >= speakers.count() || sId >= sounds.count()) return;
+    const Speaker & a = speakers[sId];
+    QSpatialSound * s = sounds[sId];
+    if (!s) return;
+
+// World placement: the submaps are placed by their parent's passSubmaps()
+    s->setPosition(getAbsCoords(nodes[a.nodeID].pos));
+    s->setRotation(QQuaternion::fromAxisAndAngle(0.0f, 1.0f, 0.0f, pan + a.pan));
 }
 
 /*****************************************************************************/
@@ -374,9 +387,18 @@ void Map::passSubmapsTextured(Batch & batch, const QVector3D & camPos, uint16_t 
         if (m.nodeID >= nodes.count()) continue;
 
         Map & subMap = maps[i];
-        subMap.origin = getAbsCoords(nodes[m.nodeID].pos);
-        subMap.pan = pan + m.pan;
-        subMap.scale = scale * m.scale;
+        QVector3D subOrigin = getAbsCoords(nodes[m.nodeID].pos);
+        float subPan = pan + m.pan;
+        float subScale = scale * m.scale;
+
+    // Moved: its speaker sounds follow
+        if (subMap.origin != subOrigin || subMap.pan != subPan || subMap.scale != subScale) {
+            subMap.origin = subOrigin;
+            subMap.pan = subPan;
+            subMap.scale = subScale;
+            for (int s = 0; s < subMap.speakers.count(); s++)
+                subMap.speakerPlace(s);
+        }
 
         int subTexture = subMap.passOwn(batch, camPos, contents, texture);
         subMap.passSubmapsTextured(batch, camPos, contents, subTexture);
