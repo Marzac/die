@@ -77,7 +77,6 @@ void Renderer::configInit()
 
     frameResoX = DefaultFrameResoX;
     frameResoY = DefaultFrameResoY;
-// Glow map: startup defaults only, each map sets its own (Env::pass)
     glowmapReso = DefaultGlowmapReso;
     glowmapArea = DefaultGlowmapArea;
 

@@ -40,17 +40,38 @@ static const float SurfaceMipmapScale = exp2f(-Renderer::SurfaceMipmapBias);
 /*****************************************************************************/
 Renderer::Renderer() :
     flags(FLAGS_DEFAULT),
+    fovAngle(DefaultFOVAngle), fovDistanceNear(DefaultFOVDistanceNear), fovDistanceFar(DefaultFOVDistanceFar),
+    sunAmbient(DefaultSunAmbient), sunRayColor(DefaultSunRayColor),
+    sunRayDirection(QVector3D(DefaultSunRayDirX, DefaultSunRayDirY, DefaultSunRayDirZ).normalized()),
+    sunAmbientStrength(DefaultSunAmbientStrength), sunRayStrength(DefaultSunRayStrength),
+    fogDistanceNear(DefaultFogDistanceNear), fogDistanceFar(DefaultFogDistanceFar),
+    fogFarColor(DefaultFogFarColor), fogFlags(DefaultFogFlags),
+    occlusionLength(DefaultOcclusionLength), occlusionDarken(DefaultOcclusionDarken),
+    motionBlurFactor(DefaultMotionBlurFactor),
+    vignetteInnerRadius(DefaultVignetteInnerRadius), vignetteOuterRadius(DefaultVignetteOuterRadius),
+    gammaKRed(DefaultGammaKRed), gammaKGreen(DefaultGammaKGreen), gammaKBlue(DefaultGammaKBlue),
     nodes(nullptr), nodesCount(0), nodesAllocated(0),
     walls(nullptr), wallsCount(0), wallsAllocated(0),
     textures(nullptr), texturesCount(0), texturesAllocated(0),
     lights(nullptr), lightsCount(0), lightsAllocated(0),
+    levels{{HeightMin, 0.0f, 0.0f}, {HeightMax, 0.0f, 0.0f}},
+    frameResoX(DefaultFrameResoX), frameResoY(DefaultFrameResoY), glowmapReso(DefaultGlowmapReso),
     pendingFrameResoX(0), pendingFrameResoY(0), pendingGlowmapReso(0),
+    viewPoint{},
     image(nullptr), frame(nullptr), frameLast(nullptr),
     framesAllocated(false),
     segments(nullptr),
+    floorRay(0x00FFFFFF), ceilingRay(0x00FFFFFF),
+    sunAmbientArgb(_mm_setzero_ps()),
+    fogDistanceInv(1.0f / (DefaultFogDistanceFar - DefaultFogDistanceNear)), fogDistanceOffset(DefaultFogDistanceFar),
+    clickX(0), clickY(0), clickRegistered(false), clickWallID(ClickNoWall),
+    glowmapArea(DefaultGlowmapArea),
+    glowmapScale(DefaultGlowmapReso / DefaultGlowmapArea), glowmapInvScale(DefaultGlowmapArea / DefaultGlowmapReso),
     glowmap(nullptr), glowmapStill(nullptr),
-    panTable(nullptr)
+    glowBleed(_mm_set1_ps(GlowBleedFactor)),
+    panLensTable(nullptr)
 {
+// renderStates and probeState: scratch, filled per column by renderChunk and probeLevels
 }
 
 /*****************************************************************************/
@@ -68,9 +89,6 @@ void Renderer::init()
     clickWallID = ClickNoWall;
 
     viewPoint = {};
-
-    floorRay = 0x00FFFFFF;
-    ceilingRay = 0x00FFFFFF;
 
     configSave("die.ini");
 }
@@ -118,8 +136,8 @@ void Renderer::allocateFrames(int width, int height)
 
     if (!allocatePixelBuffer(frameLast, width, height)) return;
 
-    delete[] panTable;
-    if (!(panTable = new (std::nothrow) float[width])) return;
+    delete[] panLensTable;
+    if (!(panLensTable = new (std::nothrow) PanLens[width])) return;
 
     delete image;
     if (!(image = new (std::nothrow) QImage(width, height, QImage::Format_RGB32))) return;
@@ -165,14 +183,15 @@ bool Renderer::allocatePixelBuffer(uint32_t *& pixels, int width, int height)
 /*****************************************************************************/
 void Renderer::buildTables()
 {
-    if (!panTable) return;
+    if (!panLensTable) return;
 
 // Pan angle per column, lens corrected
     const float refX = projectionX();
     const float midX = frameResoX * 0.5f - 0.5f;
     for (int x = 0; x < frameResoX; x++) {
         float pan = atanf((x - midX) / refX);
-        panTable[x] = pan;
+        panLensTable[x].pan = pan;
+        panLensTable[x].lens = 1.0f / cosf(pan);
     }
 }
 
@@ -200,7 +219,7 @@ void Renderer::deallocate()
 
     if (frameLast) {free(frameLast); frameLast = nullptr;}
 
-    delete[] panTable; panTable = nullptr;
+    delete[] panLensTable; panLensTable = nullptr;
     delete[] glowmap; glowmap = nullptr;
     delete[] glowmapStill; glowmapStill = nullptr;
     framesAllocated = false;
@@ -254,6 +273,12 @@ void Renderer::setFOVAngle(float angle)
     buildTables();
 }
 
+/*****************************************************************************/
+float Renderer::getFOVAngle()
+{
+    return fovAngle;
+}
+
 void Renderer::setFOVDistanceNear(float distance)
 {
     fovDistanceNear = distance;
@@ -262,6 +287,16 @@ void Renderer::setFOVDistanceNear(float distance)
 void Renderer::setFOVDistanceFar(float distance)
 {
     fovDistanceFar = distance;
+}
+
+float Renderer::getFOVDistanceNear()
+{
+    return fovDistanceNear;
+}
+
+float Renderer::getFOVDistanceFar()
+{
+    return fovDistanceFar;
 }
 
 /*****************************************************************************/
@@ -614,20 +649,20 @@ void Renderer::renderConcurrent()
 /*****************************************************************************/
 void Renderer::renderChunk(Context & state, int x1, int x2)
 {
-    const float angle = fovAngle * D2R;
+    const float viewPan = viewPoint.pan * D2R;
 
-// Horizon row, shifted by the tilt by at most half the frame height
-    float vShift = std::clamp(frameResoY * viewPoint.tilt / angle, -0.5f * frameResoY, 0.5f * frameResoY);
+// Horizon row, shifted by the tilt by at most half the frame height (tilt and FOV both in degrees)
+    float vShift = std::clamp(frameResoY * viewPoint.tilt / fovAngle, -0.5f * frameResoY, 0.5f * frameResoY);
     state.horizon = frameResoY * 0.5f + vShift;
     state.projectionX = projectionX();
     state.projectionY = projectionY();
     state.viewpoint = viewPoint.pos + viewPoint.offset;
 
     for (state.column = x1; state.column < x2; state.column++) {
-        float pan = panTable[state.column];
-        state.rayX = cosf(pan + viewPoint.pan);
-        state.rayZ = sinf(pan + viewPoint.pan);
-        state.lensFactor = 1.0f / cosf(pan);
+        float pan = panLensTable[state.column].pan;
+        state.lensFactor = panLensTable[state.column].lens;
+        state.rayX = cosf(viewPan + pan);
+        state.rayZ = sinf(viewPan + pan);
         castStrips(state);
 
     // Camera floor and ceiling along this ray
