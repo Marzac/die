@@ -51,6 +51,7 @@ SOURCES += \
     ../common/engine/map.cpp \
     ../common/engine/map_io.cpp \
     ../common/engine/batch.cpp \
+    ../common/engine/culler.cpp \
     ../common/engine/striper.cpp \
     ../common/engine/tags.cpp \
     ../common/engine/env.cpp \
@@ -76,6 +77,7 @@ HEADERS += \
     ../common/engine/audio.h \
     ../common/engine/map.h \
     ../common/engine/batch.h \
+    ../common/engine/culler.h \
     ../common/engine/striper.h \
     ../common/engine/tags.h \
     ../common/engine/env.h \
