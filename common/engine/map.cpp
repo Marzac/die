@@ -105,6 +105,7 @@ void Map::clearObjects()
     lights.clear();
     speakers.clear();
     paths.clear();
+    layers.clear();
     maps.clear();
 }
 
@@ -760,6 +761,7 @@ MapState Map::captureState() const
     s.lights = lights;
     s.speakers = speakers;
     s.paths = paths;
+    s.layers = layers;
     s.sun = sun;
     s.fog = fog;
     s.glowmap = glowmap;
@@ -777,6 +779,7 @@ void Map::restoreState(const MapState & s)
     lights = s.lights;
     speakers = s.speakers;
     paths = s.paths;
+    layers = s.layers;
     sun = s.sun;
     fog = s.fog;
     glowmap = s.glowmap;
@@ -794,6 +797,7 @@ bool operator==(const MapState & a, const MapState & b)
     if (a.lights     != b.lights)     return false;
     if (a.speakers   != b.speakers)   return false;
     if (a.paths      != b.paths)      return false;
+    if (a.layers     != b.layers)     return false;
     if (!(a.sun == b.sun)) return false;
     if (!(a.fog == b.fog)) return false;
     if (!(a.glowmap == b.glowmap)) return false;

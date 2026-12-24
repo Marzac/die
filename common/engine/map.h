@@ -49,6 +49,7 @@ struct MapState {
     QList<Light> lights;
     QList<Speaker> speakers;
     QList<Path> paths;
+    QList<Layer> layers;
 
     Sun sun;
     Fog fog;
@@ -208,6 +209,7 @@ public:
     QList<Light> lights;
     QList<Speaker> speakers;
     QList<Path> paths;
+    QList<Layer> layers;
 
     QList<Map> maps; ///< loaded submaps, one per entry in submaps
     QList<QSpatialSound *> sounds; ///< one per speaker, null when the sound cannot be loaded

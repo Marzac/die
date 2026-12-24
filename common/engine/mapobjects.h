@@ -19,6 +19,7 @@
 static constexpr int OBJECT_NAME_MAX = 31; ///< characters, without the terminator
 static constexpr int OBJECT_PATH_MAX = 127; ///< same
 static constexpr int PATH_NODES_MAX = 24; ///< nodes per path
+static constexpr uint16_t LAYER_ID_NONE = 0xFFFF; ///< node without a layer
 
 /*****************************************************************************/
 /// \brief Node flags
@@ -37,6 +38,7 @@ typedef struct {
     float metaA; ///< generic per-node metadata
     float metaB; ///< generic per-node metadata
     float metaC; ///< generic per-node metadata
+    uint16_t layerID; ///< index in the map layers, LAYER_ID_NONE for none
     bool selected; ///< in the editor
 } Node;
 
@@ -352,5 +354,21 @@ typedef struct {
     uint16_t flags;
     bool selected; ///< in the editor
 } Path;
+
+/*****************************************************************************/
+/// \brief Layer flags
+typedef enum : uint16_t {
+    LAYER_FLAG_DEFAULT     = 0x0000,
+    LAYER_FLAG_VISIBLE     = 0x0001, ///< nodes shown in the editor
+    LAYER_FLAG_LOCKED      = 0x0002, ///< nodes protected from editing
+} LAYER_FLAGS;
+
+/**
+    \brief Named group of nodes to facilitate editing, see Node::layerID
+*/
+typedef struct {
+    char name[OBJECT_NAME_MAX + 1];
+    uint16_t flags; ///< LAYER_FLAGS
+} Layer;
 
 #endif // MAPOBJECTS_H

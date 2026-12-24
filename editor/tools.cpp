@@ -22,6 +22,7 @@ static void addNode(Map & map, const QVector3D & pos)
     Node n{};
     n.pos = pos;
     n.flags = NODE_FLAG_USED;
+    n.layerID = LAYER_ID_NONE;
     n.selected = true;
     map.nodes.append(n);
 }
