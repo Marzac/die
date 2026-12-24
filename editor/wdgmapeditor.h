@@ -63,7 +63,6 @@ private:
 
     static QPen colorPrincipal;
     static QPen colorSelected;
-    static QPen colorGreyed;
 
     static QPen colorNodeBase;
     static QPen colorWallBase;

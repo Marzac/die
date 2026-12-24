@@ -12,11 +12,13 @@
 #include "editor.h"
 
 #include "audio.h"
+#include "renderer.h"
 
 #include <QSet>
 
 #include <algorithm>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <math.h>
 
@@ -44,13 +46,14 @@ void Editor::init()
 
     deselect();
     selectedTextureID = 0;
+    selectedLayerID = LAYER_ID_NONE;
 
     gridSnap = true;
     gridSize = 8.0f;
 
     zoomLevel = 1;
-    scissorMinY = -4096.f;
-    scissorMaxY = 4096.f;
+    scissorMinY = -16384.0f;
+    scissorMaxY = 16384.0f;
     floorHeight = 0.0f;
 
     gravity = false;
@@ -160,6 +163,10 @@ void Editor::copy()
 
 void Editor::paste(VIEW_MODES mode, QVector2D pos)
 {
+// No pasting into a locked layer
+    for (const Node & n : copyNodes)
+        if (nodeLocked(n)) return;
+
     deselect();
 
     int nodeBase = editedMap->nodes.count();
@@ -195,6 +202,8 @@ void Editor::paste(VIEW_MODES mode, QVector2D pos)
         for (Node n: copyNodes) {
             n.selected = true;
             n.pos += dp;
+        // The layer may be gone since the copy
+            if (n.layerID >= editedMap->layers.count()) n.layerID = LAYER_ID_NONE;
             editedMap->nodes.append(n);
         }
         selectedNode = editedMap->nodes.count() - 1;
@@ -237,6 +246,23 @@ void Editor::pasteObjects(const QList<T> & src, QList<T> & dst, int nodeBase, in
         item.selected = true;
         dst.append(item);
         selected = dst.count() - 1;
+    }
+}
+
+template <typename T>
+void Editor::selectAllItems(QList<T> & items)
+{
+    for (T & item : items)
+        item.selected = nodeSelectable(editedMap->nodes[item.nodeID]);
+}
+
+template <typename T>
+void Editor::filterItems(QList<T> & items, int & selected)
+{
+    for (int i = 0; i < items.count(); i++) {
+        if (nodeSelectable(editedMap->nodes[items[i].nodeID])) continue;
+        items[i].selected = false;
+        if (selected == i) selected = EDIT_UNSELECTED;
     }
 }
 
@@ -637,7 +663,7 @@ void Editor::nodeDelete(int nId)
 void Editor::nodeSelectAll()
 {
     for (int i = 0; i < editedMap->nodes.count(); i++)
-        editedMap->nodes[i].selected = true;
+        editedMap->nodes[i].selected = nodeSelectable(editedMap->nodes[i]);
 }
 
 void Editor::nodeDeselectAll()
@@ -708,7 +734,7 @@ void Editor::wallDelete(int wId)
 void Editor::wallSelectAll()
 {
     for (int i = 0; i < editedMap->walls.count(); i++)
-        editedMap->walls[i].selected = true;
+        editedMap->walls[i].selected = wallSelectable(editedMap->walls[i]);
 }
 
 void Editor::wallDeselectAll()
@@ -730,6 +756,7 @@ bool Editor::wallFindInCircle(VIEW_MODES mode, QVector2D pos, int & wId)
         for (int i = 0; i < count; i++) {
             int index = (i + nOff) % count;
             Wall & w = editedMap->walls[index];
+            if (!wallSelectable(w)) continue;
             if (w.length == 0.0f) continue;
 
             Node & n1 = editedMap->nodes[w.nodeID1];
@@ -750,6 +777,7 @@ bool Editor::wallFindInCircle(VIEW_MODES mode, QVector2D pos, int & wId)
         for (int i = 0; i < count; i++) {
             int index = (i + nOff) % count;
             Wall & w = editedMap->walls[index];
+            if (!wallSelectable(w)) continue;
             Node & n1 = editedMap->nodes[w.nodeID1];
             Node & n2 = editedMap->nodes[w.nodeID2];
             QVector2D n1p = to2D(mode, n1.pos);
@@ -792,6 +820,7 @@ bool Editor::wallFindInRect(VIEW_MODES mode, QVector2D c1, QVector2D c2, int & w
 
     for (int i = 0; i < editedMap->walls.count(); i++) {
         Wall & w = editedMap->walls[i];
+        if (!wallSelectable(w)) continue;
         Node & n1 = editedMap->nodes[w.nodeID1];
         Node & n2 = editedMap->nodes[w.nodeID2];
         QVector2D np1 = to2D(mode, n1.pos);
@@ -858,8 +887,7 @@ void Editor::submapDelete(int mId)
 
 void Editor::submapSelectAll()
 {
-    for (int i = 0; i < editedMap->submaps.count(); i++)
-        editedMap->submaps[i].selected = true;
+    selectAllItems(editedMap->submaps);
 }
 
 void Editor::submapDeselectAll()
@@ -931,8 +959,7 @@ void Editor::doorDelete(int dId)
 
 void Editor::doorSelectAll()
 {
-    for (int i = 0; i < editedMap->doors.count(); i++)
-        editedMap->doors[i].selected = true;
+    selectAllItems(editedMap->doors);
 }
 
 void Editor::doorDeselectAll()
@@ -1003,8 +1030,7 @@ void Editor::liftDelete(int eId)
 
 void Editor::liftSelectAll()
 {
-    for (int i = 0; i < editedMap->lifts.count(); i++)
-        editedMap->lifts[i].selected = true;
+    selectAllItems(editedMap->lifts);
 }
 
 void Editor::liftDeselectAll()
@@ -1064,8 +1090,7 @@ void Editor::spriteDelete(int bId)
 
 void Editor::spriteSelectAll()
 {
-    for (int i = 0; i < editedMap->sprites.count(); i++)
-        editedMap->sprites[i].selected = true;
+    selectAllItems(editedMap->sprites);
 }
 
 void Editor::spriteDeselectAll()
@@ -1124,8 +1149,7 @@ void Editor::lightDelete(int lId)
 
 void Editor::lightSelectAll()
 {
-    for (int i = 0; i < editedMap->lights.count(); i++)
-        editedMap->lights[i].selected = true;
+    selectAllItems(editedMap->lights);
 }
 
 void Editor::lightDeselectAll()
@@ -1188,8 +1212,7 @@ void Editor::speakerDelete(int aId)
 
 void Editor::speakerSelectAll()
 {
-    for (int i = 0; i < editedMap->speakers.count(); i++)
-        editedMap->speakers[i].selected = true;
+    selectAllItems(editedMap->speakers);
 }
 
 void Editor::speakerDeselectAll()
@@ -1253,6 +1276,53 @@ void Editor::pathDeselectAll()
 }
 
 /*****************************************************************************/
+bool Editor::layerAdd(int & zId)
+{
+    QList<Layer> & layers = editedMap->layers;
+    if (layers.count() >= LAYER_ID_NONE)
+        return false;
+
+    Layer z{};
+    z.flags = LAYER_FLAG_VISIBLE;
+
+// Find a default layer name
+    int number = layers.count();
+    bool used = true;
+    while (used) {
+        snprintf(z.name, sizeof(z.name), "Layer %d", ++number);
+        used = false;
+        for (const Layer & other : layers)
+            if (strcmp(other.name, z.name) == 0) used = true;
+    }
+
+    layers.append(z);
+    zId = layers.count() - 1;
+    return true;
+}
+
+void Editor::layerDelete(int zId)
+{
+    if (zId < 0 || zId >= editedMap->layers.count()) return;
+
+// The next layers move down by one
+    auto remap = [zId](uint16_t & id) {
+        if (id == LAYER_ID_NONE || id < zId) return;
+        if (id == zId) id = LAYER_ID_NONE; else id--;
+    };
+    for (Node & n : editedMap->nodes) remap(n.layerID);
+    for (Node & n : copyNodes) remap(n.layerID);
+    remap(selectedLayerID);
+
+    editedMap->layers.removeAt(zId);
+}
+
+void Editor::layerReset()
+{
+    selectedLayerID = LAYER_ID_NONE;
+    for (Node & n : copyNodes) n.layerID = LAYER_ID_NONE;
+}
+
+/*****************************************************************************/
 float Editor::effectiveGridSize() const
 {
     if (!gridSnap || !gridSize) return 0.25f;
@@ -1270,9 +1340,64 @@ void Editor::snapCoords(QVector2D & pos)
     pos.setY((int)((pos.y() + rz) / gs) * gs);
 }
 
-bool Editor::inScissor(const QVector3D & pos) const
+bool Editor::nodeVisible(const Node & n) const
 {
-    return pos.y() >= scissorMinY && pos.y() <= scissorMaxY;
+    if (n.pos.y() < scissorMinY || n.pos.y() > scissorMaxY) return false;
+    if (n.layerID >= editedMap->layers.count()) return true;
+    return editedMap->layers[n.layerID].flags & LAYER_FLAG_VISIBLE;
+}
+
+bool Editor::wallVisible(const Wall & w) const
+{
+    return nodeVisible(editedMap->nodes[w.nodeID1]) || nodeVisible(editedMap->nodes[w.nodeID2]);
+}
+
+bool Editor::layerLocked(uint16_t layerID) const
+{
+    if (layerID >= editedMap->layers.count()) return false;
+    return editedMap->layers[layerID].flags & LAYER_FLAG_LOCKED;
+}
+
+bool Editor::nodeLocked(const Node & n) const {return layerLocked(n.layerID);}
+
+bool Editor::wallLocked(const Wall & w) const
+{
+    return nodeLocked(editedMap->nodes[w.nodeID1]) || nodeLocked(editedMap->nodes[w.nodeID2]);
+}
+
+bool Editor::nodeSelectable(const Node & n) const {return nodeVisible(n) && !nodeLocked(n);}
+bool Editor::wallSelectable(const Wall & w) const {return wallVisible(w) && !wallLocked(w);}
+
+void Editor::updateHidden()
+{
+    bool changed = false;
+    for (Node & n : editedMap->nodes) {
+        bool hidden = !nodeVisible(n);
+        if (n.hidden != hidden) changed = true;
+        n.hidden = hidden;
+    }
+// Hidden lights and walls change the glowmap
+    if (changed) renderer.flags |= Renderer::FLAG_GLOWMAP_REBUILD;
+}
+
+void Editor::filterSelection()
+{
+    for (int i = 0; i < editedMap->nodes.count(); i++) {
+        if (nodeSelectable(editedMap->nodes[i])) continue;
+        editedMap->nodes[i].selected = false;
+        if (selectedNode == i) selectedNode = EDIT_UNSELECTED;
+    }
+    for (int i = 0; i < editedMap->walls.count(); i++) {
+        if (wallSelectable(editedMap->walls[i])) continue;
+        editedMap->walls[i].selected = false;
+        if (selectedWall == i) selectedWall = EDIT_UNSELECTED;
+    }
+    filterItems(editedMap->submaps, selectedSubmap);
+    filterItems(editedMap->doors, selectedDoor);
+    filterItems(editedMap->lifts, selectedLift);
+    filterItems(editedMap->sprites, selectedSprite);
+    filterItems(editedMap->lights, selectedLight);
+    filterItems(editedMap->speakers, selectedSpeaker);
 }
 
 float Editor::getZoom() const
@@ -1319,7 +1444,7 @@ bool Editor::findInCircle(
         int index = (i + offset) % count;
         const T & item = items[index];
         const Node & n = editedMap->nodes[getNodeId(item)];
-        if (!inScissor(n.pos)) continue;
+        if (!nodeSelectable(n)) continue;
         QVector2D np = to2D(mode, n.pos);
         float r = np.distanceToPoint(pos);
         if (r >= rMin - tie) continue;
@@ -1344,7 +1469,7 @@ bool Editor::findInRect(
     for (int i = 0; i < items.count(); i++) {
         const T & item = items[i];
         Node & n = editedMap->nodes[getNodeId(item)];
-        if (!inScissor(n.pos)) continue;
+        if (!nodeSelectable(n)) continue;
         QVector2D np = to2D(mode, n.pos);
         QVector2D d1 = c1 - np;
         QVector2D d2 = c2 - np;

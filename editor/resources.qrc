@@ -12,6 +12,10 @@
         <file alias="tools-stage.png">artwork/tools-stage.png</file>
         <file alias="tools-settings.png">artwork/tools-settings.png</file>
         <file alias="tools-origin.png">artwork/tools-origin.png</file>
+        <file alias="layers-lock.png">artwork/layers-lock.png</file>
+        <file alias="layers-close.png">artwork/layers-close.png</file>
+        <file alias="layers-open.png">artwork/layers-open.png</file>
+        <file alias="layers-unlock.png">artwork/layers-unlock.png</file>
     </qresource>
     <qresource prefix="/Textures">
         <file alias="default.png">artwork/default.png</file>

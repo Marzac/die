@@ -28,6 +28,7 @@
 #include <functional>
 
 class DlgStaircase;
+class QTreeWidgetItem;
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -80,6 +81,7 @@ public:
     void updateSpeakerProperties();
     void updatePathProperties();
     void updateTagProperties();
+    void updateLayerProperties();
     void updateSunProperties();
     void updateFogProperties();
     void updateGlowmapProperties();
@@ -87,9 +89,16 @@ public:
     void updateEditorProperties();
 
     /// \brief Refresh every per-object properties panel
+    void updateObjectProperties();
+    /// \brief Refresh the object panels and the layers list
     void updateAllProperties();
+    /// \brief Deselect what became hidden or locked, refresh the object panels
+    void updateSelection();
 
     void refreshTagCombos();
+
+    /// \brief Refill the layers of the node panel, None comes last
+    void refreshLayerCombo();
 
     void pushUndoState();
     void scheduleUndoPush();
@@ -115,6 +124,7 @@ private:
 
     void createShortcuts();
     void createContextMenu();
+    void createLayersList();
 
     void createRenderWindow();
     void createNetworkWindow();
@@ -169,6 +179,7 @@ private slots:
     void on_spinNodeMetaB_valueChanged(double arg1);
     void on_spinNodeMetaC_valueChanged(double arg1);
     void on_comboNodeTag_currentIndexChanged(int index);
+    void on_comboNodeLayer_activated(int index);
     void on_listNodes_itemSelectionChanged();
     void on_pushNodeAddSubmap_clicked();
     void on_pushNodeAddDoor_clicked();
@@ -270,6 +281,13 @@ private slots:
     void on_pushTagsLoad_clicked();
     void on_pushTagsSave_clicked();
     void on_pushTagsClear_clicked();
+
+    void on_treeLayers_itemSelectionChanged();
+    void on_treeLayers_itemClicked(QTreeWidgetItem * item, int column);
+    void on_treeLayers_itemDoubleClicked(QTreeWidgetItem * item, int column);
+    void on_treeLayers_itemChanged(QTreeWidgetItem * item, int column);
+    void on_pushLayerNew_clicked();
+    void on_pushLayerDelete_clicked();
 
     void on_plainSpeakerName_textChanged();
     void on_comboSpeakerTag_currentIndexChanged(int index);
