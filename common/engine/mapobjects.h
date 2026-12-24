@@ -40,6 +40,7 @@ typedef struct {
     float metaC; ///< generic per-node metadata
     uint16_t layerID; ///< index in the map layers, LAYER_ID_NONE for none
     bool selected; ///< in the editor
+    bool hidden; ///< in the editor, not passed to the renderer
 } Node;
 
 /*****************************************************************************/
