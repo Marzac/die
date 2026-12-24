@@ -64,8 +64,8 @@ void Walker::update()
     }
 
     editor.viewPoint.pos = pos;
-    editor.viewPoint.pan = pan * D2R;
-    editor.viewPoint.tilt = tilt * D2R;
+    editor.viewPoint.pan = pan;
+    editor.viewPoint.tilt = tilt;
 }
 
 /*****************************************************************************/
