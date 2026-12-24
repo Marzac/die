@@ -401,6 +401,7 @@ void Map::passSubmapsTextured(Batch & batch, const QVector3D & camPos, uint16_t 
                 subMap.speakerPlace(s);
         }
 
+        if (nodes[m.nodeID].hidden) continue;
         int subTexture = subMap.passOwn(batch, camPos, contents, texture);
         subMap.passSubmapsTextured(batch, camPos, contents, subTexture);
     }
@@ -452,6 +453,9 @@ void Map::passWalls(Batch & batch, int texture)
 
         ew.flags = w.flags;
         if (w.selected) ew.flags |= WALL_FLAG_HIGHLIGHTED;
+
+    // Hidden walls have no length: not drawn, but the indexes stay valid for picking
+        if (nodes[w.nodeID1].hidden && nodes[w.nodeID2].hidden) ew.nodeID2 = ew.nodeID1;
         batch.walls.append(ew);
     }
 }
@@ -459,6 +463,7 @@ void Map::passWalls(Batch & batch, int texture)
 void Map::passDoors(Batch & batch, int texture)
 {
     for (const Door & d : doors) {
+        if (nodes[d.nodeID].hidden) continue;
         if (d.height <= 0.0f) continue;
         if (d.width  <= 0.0f) continue;
         if (d.thick  <= 0.0f) continue;
@@ -499,6 +504,7 @@ void Map::passDoors(Batch & batch, int texture)
 void Map::passLifts(Batch & batch, int texture)
 {
     for (const Lift & l : lifts) {
+        if (nodes[l.nodeID].hidden) continue;
         if (l.width  <= 0.0f) continue;
         if (l.length <= 0.0f) continue;
         if (l.thick  <= 0.0f) continue;
@@ -549,6 +555,7 @@ void Map::passSprites(Batch & batch, int texture, const QVector3D & camPos)
 
     uint16_t maxId = textureMaxId(batch, texture);
     for (const Sprite & s : sprites) {
+        if (nodes[s.nodeID].hidden) continue;
         if (s.flags & SPRITE_FLAG_INVISIBLE) continue;
         if (s.width <= 0.0f || s.height <= 0.0f) continue;
 
@@ -595,6 +602,7 @@ void Map::passLights(Batch & batch, uint16_t contents)
 {
 // Colors only: the animation runs in update()
     for (const Light & l : lights) {
+        if (nodes[l.nodeID].hidden) continue;
         if (!(l.flags & LIGHT_FLAG_ENABLE)) continue;
         bool still = (l.anim == LIGHT_ANIM_COLOR_A) || (l.anim == LIGHT_ANIM_COLOR_B);
         if (still && !(contents & PASS_LIGHTS_STILL)) continue;
