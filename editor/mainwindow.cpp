@@ -2512,6 +2512,7 @@ void MainWindow::updateLayerActions()
     const QList<Layer> & layers = editor.editedMap->layers;
     bool editable = editor.selectedLayerID < layers.count() && !editor.layerLocked(editor.selectedLayerID);
     bool visible = editable && (layers[editor.selectedLayerID].flags & LAYER_FLAG_VISIBLE);
+    ui->pushLayerDelete->setEnabled(editable);
     ui->actionLayerAttach->setEnabled(editable);
     ui->actionLayerSelectAll->setEnabled(visible);
     ui->actionLayerDeselectAll->setEnabled(visible);

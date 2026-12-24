@@ -191,7 +191,7 @@ public:
 
     /// \brief Add a visible, unlocked layer, zId receives its index
     bool layerAdd(int & zId);
-    /// \brief Delete a layer but keep its nodes
+    /// \brief Delete an unlocked layer but keep its nodes
     void layerDelete(int zId);
     /// \brief Move the selected nodes to a layer, LAYER_ID_NONE to detach them
     void layerAttach(uint16_t layerID);
