@@ -262,7 +262,8 @@ of their own, they follow the nodes they stand on. A node belongs to one layer a
 one selected in the list.
 
 - **Hidden**: the contents are not drawn, and the lights stop shining. A wall disappears once both its nodes are hidden.
-- **Locked**: the contents cannot be selected nor edited, and nothing can be added. A wall is locked as soon as one of its nodes is.
+- **Locked**: the contents are drawn in grey, they cannot be selected nor edited, and nothing can be added. A wall is locked as soon as one of
+  its nodes is.
 
 ### Tags
 

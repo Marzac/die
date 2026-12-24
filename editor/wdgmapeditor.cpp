@@ -30,6 +30,7 @@ QPen WdgMapEditor::gridScissor = QPen(QColor(255, 216, 0), 2);
 
 QPen WdgMapEditor::colorPrincipal = QColor(255, 255, 255);
 QPen WdgMapEditor::colorSelected = QColor(192, 192, 192);
+QPen WdgMapEditor::colorLocked = QColor(128, 128, 128);
 
 QPen WdgMapEditor::colorNodeBase = QColor(192, 32, 32);
 QPen WdgMapEditor::colorWallBase = QColor(32, 32, 255);
@@ -45,6 +46,7 @@ QPen WdgMapEditor::colorGlowMap = QPen(QColor(255, 48, 48), 2);
 
 QBrush WdgMapEditor::brushAnchorBase = QColor(32, 32, 255);
 QBrush WdgMapEditor::brushAnchorSelected = QColor(192, 192, 255);
+QBrush WdgMapEditor::brushAnchorLocked = QColor(128, 128, 128);
 
 QImage WdgMapEditor::pictoSubmap;
 QImage WdgMapEditor::pictoDoor;
@@ -224,7 +226,7 @@ void WdgMapEditor::drawNodes(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedNode) painter.setPen(colorPrincipal);
             else if (n.selected) painter.setPen(colorSelected);
-            else painter.setPen(colorNodeBase);
+            else painter.setPen(editor.nodeLocked(n) ? colorLocked : colorNodeBase);
 
             painter.drawEllipse(np.toPointF(), 3.0f, 3.0f);
             painter.setPen(colorNodeBase);
@@ -254,7 +256,7 @@ void WdgMapEditor::drawWallsTop(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedWall) painter.setPen(colorPrincipal);
             else if (w.selected) painter.setPen(colorSelected);
-            else painter.setPen(colorWallBase);
+            else painter.setPen(editor.wallLocked(w) ? colorLocked : colorWallBase);
 
             painter.drawLine(n1p.toPointF(), n2p.toPointF());
         }
@@ -313,7 +315,7 @@ void WdgMapEditor::drawWallsSide(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedWall) painter.setPen(colorPrincipal);
             else if (w.selected) painter.setPen(colorSelected);
-            else painter.setPen(colorWallBase);
+            else painter.setPen(editor.wallLocked(w) ? colorLocked : colorWallBase);
 
             painter.drawPolyline(ns, 5);
             painter.setPen(Qt::NoPen);
@@ -322,7 +324,7 @@ void WdgMapEditor::drawWallsSide(QPainter & painter, Map & map, QVector2D & org)
 
             if (w.selected)
                 painter.setBrush(brushAnchorSelected);
-            else painter.setBrush(brushAnchorBase);
+            else painter.setBrush(editor.wallLocked(w) ? brushAnchorLocked : brushAnchorBase);
             painter.drawRect(mp.x(), mp.y(), 4.0f, 4.0f);
             painter.setBrush(Qt::NoBrush);
         }
@@ -958,7 +960,7 @@ void WdgMapEditor::drawItems(QPainter& painter,
         QVector2D np = Editor::to2D(mode, n.pos);
         np = org + np * editor.getZoom();
 
-        painter.setPen(pen);
+        painter.setPen(editor.nodeLocked(n) ? colorLocked : pen);
         painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
         painter.drawRect(QRectF(np.x() - 10.0f, np.y() - 10.0f, 20.0f, 20.0f));
     }

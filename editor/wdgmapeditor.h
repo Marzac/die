@@ -63,6 +63,7 @@ private:
 
     static QPen colorPrincipal;
     static QPen colorSelected;
+    static QPen colorLocked;
 
     static QPen colorNodeBase;
     static QPen colorWallBase;
@@ -78,6 +79,7 @@ private:
 
     static QBrush brushAnchorBase;
     static QBrush brushAnchorSelected;
+    static QBrush brushAnchorLocked;
 
     static QImage pictoSubmap;
     static QImage pictoDoor;
