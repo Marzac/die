@@ -2938,7 +2938,7 @@ void MainWindow::mapChanged(const QString & file)
 // Old selection and texture scroll no longer apply
     editor.deselect();
     editor.selectedTextureID = 0;
-    editor.layerReset();
+    editor.selectedLayerID = LAYER_ID_NONE;
     ui->widgetTextureSelector->setScroll(0);
 
 // Every panel, renderer included (New reloads die.ini)

@@ -105,6 +105,7 @@ public:
     void deselect();
     void cut();
     void copy();
+    /// \brief Paste into the current layer, nothing if it is locked
     void paste(VIEW_MODES mode, QVector2D pos);
     void align();
     void wallSplit(int parts);
@@ -195,8 +196,6 @@ public:
     void layerAttach(uint16_t layerID);
     /// \brief Select or deselect the contents of a layer, for the current edit mode
     void layerSelect(uint16_t layerID, bool select);
-    /// \brief Forget the current layer and those of the copied nodes
-    void layerReset();
 
     void snapCoords(QVector2D & pos);
 
