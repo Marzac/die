@@ -66,7 +66,7 @@ void Editor::terminate()
     editedMap->sun = env.sun;
     editedMap->fog = env.fog;
     editedMap->glowmap = env.glowmap;
-    editedMap->save("lastmap.map", false);
+    editedMap->save("lastmap.map", MAP_SAVE_ROOT);
     editedMap->terminate();
     env.terminate();
 }
