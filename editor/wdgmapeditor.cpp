@@ -409,10 +409,10 @@ void WdgMapEditor::paintEvent(QPaintEvent *)
     drawMap(painter, *editor.editedMap);
 
 // Viewpoint
-    Viewpoint & v = editor.viewPoint;
+    Viewpoint & viewer = editor.viewPoint;
     QVector2D org = QVector2D(width() * 0.5f, height() * 0.5f) + offset;
-    QVector2D pos = Editor::to2D(mode, v.pos);
-    float angle = mode == VIEW_TOP ? v.pan : 0.0f;
+    QVector2D pos = Editor::to2D(mode, viewer.pos);
+    float angle = mode == VIEW_TOP ? viewer.pan * D2R : 0.0f;
     drawArrow(painter, org, pos, angle, 10.0f);
 
 // Selection region
