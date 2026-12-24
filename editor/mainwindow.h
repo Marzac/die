@@ -99,6 +99,7 @@ public:
 
     /// \brief Refill the layers of the node panel, None comes last
     void refreshLayerCombo();
+    void updateLayerActions();
 
     void pushUndoState();
     void scheduleUndoPush();
@@ -400,6 +401,10 @@ private slots:
     void on_actionScaleFree_triggered();
     void on_actionSplit2_triggered();
     void on_actionSplit3_triggered();
+    void on_actionLayerAttach_triggered();
+    void on_actionLayerDetach_triggered();
+    void on_actionLayerSelectAll_triggered();
+    void on_actionLayerDeselectAll_triggered();
     void on_actionMerge_triggered();
     void on_actionCollapse_triggered();
     void on_actionGenerateStaircase_triggered();
