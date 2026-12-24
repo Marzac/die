@@ -56,7 +56,7 @@ inline bool operator==(const Wall& a, const Wall& b)
     if (a.slant != b.slant) return false;
     if (a.floorFrontDrop != b.floorFrontDrop || a.floorBackDrop != b.floorBackDrop) return false;
     if (a.ceilingFrontDrop != b.ceilingFrontDrop || a.ceilingBackDrop != b.ceilingBackDrop) return false;
-    for (int i = 0; i < WALL_SURFACES_COUNT; ++i)
+    for (int i = 0; i < WALL_SURFACES_COUNT; i++)
         if (!(a.surfaces[i] == b.surfaces[i])) return false;
     return true;
 }
@@ -81,7 +81,7 @@ inline bool operator==(const Door& a, const Door& b)
     if (a.pan    != b.pan    || a.shake  != b.shake  || a.tag    != b.tag)    return false;
     if ((a.flags & ~DOOR_FLAGS_RUNTIME) != (b.flags & ~DOOR_FLAGS_RUNTIME))   return false;
     if (strcmp(a.name, b.name) != 0) return false;
-    for (int i = 0; i < DOOR_SURFACES_COUNT; ++i)
+    for (int i = 0; i < DOOR_SURFACES_COUNT; i++)
         if (!(a.surfaces[i] == b.surfaces[i])) return false;
     return true;
 }
@@ -94,7 +94,7 @@ inline bool operator==(const Lift& a, const Lift& b)
     if (a.tag    != b.tag)    return false;
     if ((a.flags & ~LIFT_FLAGS_RUNTIME) != (b.flags & ~LIFT_FLAGS_RUNTIME))   return false;
     if (strcmp(a.name, b.name) != 0) return false;
-    for (int i = 0; i < LIFT_SURFACES_COUNT; ++i)
+    for (int i = 0; i < LIFT_SURFACES_COUNT; i++)
         if (!(a.surfaces[i] == b.surfaces[i])) return false;
     return true;
 }
@@ -143,7 +143,7 @@ inline bool operator==(const Path& a, const Path& b)
     if (a.tag        != b.tag)        return false;
     if (a.flags      != b.flags)      return false;
     if (strcmp(a.name, b.name) != 0) return false;
-    for (uint16_t i = 0; i < a.nodesCount; ++i)
+    for (uint16_t i = 0; i < a.nodesCount; i++)
         if (a.nodes[i] != b.nodes[i]) return false;
     return true;
 }
