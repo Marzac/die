@@ -3038,6 +3038,11 @@ void MainWindow::on_actionGenerateStaircase_triggered()
 
 void MainWindow::generateStaircase()
 {
+    if (editor.layerLocked(editor.selectedLayerID)) {
+        QMessageBox::warning(this, "Generate staircase", "The current layer is locked.");
+        return;
+    }
+
 // On the selected node, else the top view cursor
     StaircaseParams p = dlgStaircase->params();
     if (editor.selectedNode >= 0) {
@@ -3055,6 +3060,7 @@ void MainWindow::generateStaircase()
         QMessageBox::warning(this, "Generate staircase", "Invalid dimensions, or too many nodes in the map.");
         return;
     }
+    editor.layerAttach(editor.selectedLayerID);
     pushUndoState();
     updateAllProperties();
 }
