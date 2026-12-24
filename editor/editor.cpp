@@ -1316,6 +1316,56 @@ void Editor::layerDelete(int zId)
     editedMap->layers.removeAt(zId);
 }
 
+void Editor::layerAttach(uint16_t layerID)
+{
+    if (layerID != LAYER_ID_NONE && layerID >= editedMap->layers.count()) return;
+    if (layerLocked(layerID)) return;
+    for (int id : selectedNodeSet())
+        editedMap->nodes[id].layerID = layerID;
+}
+
+void Editor::layerSelect(uint16_t layerID, bool select)
+{
+    if (layerID >= editedMap->layers.count()) return;
+    QList<Node> & nodes = editedMap->nodes;
+    QList<Wall> & walls = editedMap->walls;
+
+    auto mark = [select](bool & item, int index, int & selected) {
+        item = select;
+        if (select) selected = index;
+        else if (selected == index) selected = EDIT_UNSELECTED;
+    };
+    auto markItems = [&](auto & items, int & selected) {
+        for (int i = 0; i < items.count(); i++) {
+            const Node & n = nodes[items[i].nodeID];
+            if (n.layerID == layerID && nodeSelectable(n)) mark(items[i].selected, i, selected);
+        }
+    };
+
+    switch (editMode) {
+        case EDIT_MODE_NODES:
+        case EDIT_MODE_PATHS:
+            for (int i = 0; i < nodes.count(); i++)
+                if (nodes[i].layerID == layerID && nodeSelectable(nodes[i])) mark(nodes[i].selected, i, selectedNode);
+            break;
+        case EDIT_MODE_WALLS:
+        // Both nodes in the layer
+            for (int i = 0; i < walls.count(); i++) {
+                Wall & w = walls[i];
+                if (nodes[w.nodeID1].layerID != layerID || nodes[w.nodeID2].layerID != layerID) continue;
+                if (wallSelectable(w)) mark(w.selected, i, selectedWall);
+            }
+            break;
+        case EDIT_MODE_SUBMAPS: markItems(editedMap->submaps, selectedSubmap); break;
+        case EDIT_MODE_DOORS: markItems(editedMap->doors, selectedDoor); break;
+        case EDIT_MODE_LIFTS: markItems(editedMap->lifts, selectedLift); break;
+        case EDIT_MODE_SPRITES: markItems(editedMap->sprites, selectedSprite); break;
+        case EDIT_MODE_LIGHTS: markItems(editedMap->lights, selectedLight); break;
+        case EDIT_MODE_SPEAKERS: markItems(editedMap->speakers, selectedSpeaker); break;
+        default: break;
+    }
+}
+
 void Editor::layerReset()
 {
     selectedLayerID = LAYER_ID_NONE;

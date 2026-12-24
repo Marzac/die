@@ -191,6 +191,10 @@ public:
     bool layerAdd(int & zId);
     /// \brief Delete a layer but keep its nodes
     void layerDelete(int zId);
+    /// \brief Move the selected nodes to a layer, LAYER_ID_NONE to detach them
+    void layerAttach(uint16_t layerID);
+    /// \brief Select or deselect the contents of a layer, for the current edit mode
+    void layerSelect(uint16_t layerID, bool select);
     /// \brief Forget the current layer and those of the copied nodes
     void layerReset();
 

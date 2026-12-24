@@ -352,6 +352,7 @@ void MainWindow::contextMenu_show(const QPoint &pos)
     contextMenu.addMenu(ui->menuTransforms);
     contextMenu.addMenu(ui->menuNodes);
     contextMenu.addMenu(ui->menuWalls);
+    contextMenu.addMenu(ui->menuLayers);
 
     QAction * selectedAction = contextMenu.exec(mapToGlobal(pos));
     if (!selectedAction) return;
@@ -2491,6 +2492,7 @@ void MainWindow::updateLayerProperties()
     ui->treeLayers->blockSignals(false);
 
     refreshLayerCombo();
+    updateLayerActions();
 }
 
 void MainWindow::refreshLayerCombo()
@@ -2505,10 +2507,21 @@ void MainWindow::refreshLayerCombo()
     ui->comboNodeLayer->setCurrentIndex(qMin(layerID, last));
 }
 
+void MainWindow::updateLayerActions()
+{
+    const QList<Layer> & layers = editor.editedMap->layers;
+    bool editable = editor.selectedLayerID < layers.count() && !editor.layerLocked(editor.selectedLayerID);
+    bool visible = editable && (layers[editor.selectedLayerID].flags & LAYER_FLAG_VISIBLE);
+    ui->actionLayerAttach->setEnabled(editable);
+    ui->actionLayerSelectAll->setEnabled(visible);
+    ui->actionLayerDeselectAll->setEnabled(visible);
+}
+
 void MainWindow::on_treeLayers_itemSelectionChanged()
 {
     const QList<QTreeWidgetItem *> items = ui->treeLayers->selectedItems();
     editor.selectedLayerID = items.isEmpty() ? LAYER_ID_NONE : ui->treeLayers->indexOfTopLevelItem(items.first());
+    updateLayerActions();
 }
 
 void MainWindow::on_treeLayers_itemClicked(QTreeWidgetItem * item, int column)
@@ -2525,6 +2538,7 @@ void MainWindow::on_treeLayers_itemClicked(QTreeWidgetItem * item, int column)
     ui->treeLayers->blockSignals(true);
     setLayerIcons(item, z.flags);
     ui->treeLayers->blockSignals(false);
+    updateLayerActions();
     updateSelection();
 }
 
@@ -3101,6 +3115,34 @@ void MainWindow::on_actionSplit3_triggered()
     editor.wallSplit(3);
     pushUndoState();
     updateWallProperties();
+}
+
+void MainWindow::on_actionLayerAttach_triggered()
+{
+    pushUndoState();
+    editor.layerAttach(editor.selectedLayerID);
+    pushUndoState();
+    updateSelection();
+}
+
+void MainWindow::on_actionLayerDetach_triggered()
+{
+    pushUndoState();
+    editor.layerAttach(LAYER_ID_NONE);
+    pushUndoState();
+    updateSelection();
+}
+
+void MainWindow::on_actionLayerSelectAll_triggered()
+{
+    editor.layerSelect(editor.selectedLayerID, true);
+    updateObjectProperties();
+}
+
+void MainWindow::on_actionLayerDeselectAll_triggered()
+{
+    editor.layerSelect(editor.selectedLayerID, false);
+    updateObjectProperties();
 }
 
 void MainWindow::on_actionMerge_triggered()
