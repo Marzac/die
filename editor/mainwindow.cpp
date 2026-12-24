@@ -2964,6 +2964,7 @@ void MainWindow::mapChanged(const QString & file)
 void MainWindow::on_actionSelectAll_triggered()
 {
     editor.selectAll();
+    updateObjectProperties();
 }
 
 void MainWindow::on_actionDeselect_triggered()
