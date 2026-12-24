@@ -254,7 +254,6 @@ bool Map::load(const QString & filename)
         }else if (c == 'W') {
             lastC = 'W';
             Wall w{};
-        // Older files end early: the missing drops / slant stay at zero
             fscanf(file, "%hu, %hu, %f, %hx", &w.nodeID1, &w.nodeID2, &w.height, &w.flags);
             fscanf(file, ", %f, %f, %f, %f", &w.floorFrontDrop, &w.floorBackDrop, &w.ceilingFrontDrop, &w.ceilingBackDrop);
             fscanf(file, ", %f", &w.slant);

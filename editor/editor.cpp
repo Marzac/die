@@ -457,7 +457,6 @@ void Editor::nudge(const QVector3D & dp)
 }
 
 /*****************************************************************************/
-// Counterclockwise in the top view
 void Editor::rotate(float degrees)
 {
     QSet<int> moved = selectedNodeSet();

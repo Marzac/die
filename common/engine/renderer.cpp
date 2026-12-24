@@ -166,7 +166,6 @@ void Renderer::allocateGlowmap(int size)
     memset(glowmapStill, 0, size * size * sizeof(__m128));
     glowmapReso = size;
 
-// Still lights must be drawn again
     flags |= Renderer::FLAG_GLOWMAP_REBUILD;
 }
 

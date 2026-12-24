@@ -730,56 +730,56 @@ static int findIndexByName(const QList<T> & list, const char * name)
 }
 
 /*****************************************************************************/
-QList<Node>    Map::findNodesByTag(const char * tagName) const    {return findByTag(nodes, tagName);}
-QList<Submap>  Map::findSubmapsByTag(const char * tagName) const  {return findByTag(submaps, tagName);}
-QList<Door>    Map::findDoorsByTag(const char * tagName) const    {return findByTag(doors, tagName);}
-QList<Lift>    Map::findLiftsByTag(const char * tagName) const    {return findByTag(lifts, tagName);}
-QList<Sprite>  Map::findSpritesByTag(const char * tagName) const  {return findByTag(sprites, tagName);}
-QList<Light>   Map::findLightsByTag(const char * tagName) const   {return findByTag(lights, tagName);}
+QList<Node> Map::findNodesByTag(const char * tagName) const {return findByTag(nodes, tagName);}
+QList<Submap> Map::findSubmapsByTag(const char * tagName) const {return findByTag(submaps, tagName);}
+QList<Door> Map::findDoorsByTag(const char * tagName) const {return findByTag(doors, tagName);}
+QList<Lift> Map::findLiftsByTag(const char * tagName) const {return findByTag(lifts, tagName);}
+QList<Sprite> Map::findSpritesByTag(const char * tagName) const {return findByTag(sprites, tagName);}
+QList<Light> Map::findLightsByTag(const char * tagName) const {return findByTag(lights, tagName);}
 QList<Speaker> Map::findSpeakersByTag(const char * tagName) const {return findByTag(speakers, tagName);}
-QList<Path>    Map::findPathsByTag(const char * tagName) const    {return findByTag(paths, tagName);}
+QList<Path> Map::findPathsByTag(const char * tagName) const {return findByTag(paths, tagName);}
 
 /*****************************************************************************/
-int Map::findSubmapByName(const char * name) const  {return findIndexByName(submaps, name);}
-int Map::findDoorByName(const char * name) const    {return findIndexByName(doors, name);}
-int Map::findLiftByName(const char * name) const    {return findIndexByName(lifts, name);}
-int Map::findSpriteByName(const char * name) const  {return findIndexByName(sprites, name);}
+int Map::findSubmapByName(const char * name) const {return findIndexByName(submaps, name);}
+int Map::findDoorByName(const char * name) const {return findIndexByName(doors, name);}
+int Map::findLiftByName(const char * name) const {return findIndexByName(lifts, name);}
+int Map::findSpriteByName(const char * name) const {return findIndexByName(sprites, name);}
 int Map::findSpeakerByName(const char * name) const {return findIndexByName(speakers, name);}
-int Map::findPathByName(const char * name) const    {return findIndexByName(paths, name);}
+int Map::findPathByName(const char * name) const {return findIndexByName(paths, name);}
 
 /*****************************************************************************/
 MapState Map::captureState() const
 {
     MapState s;
-    s.nodes      = nodes;
-    s.walls      = walls;
-    s.submaps    = submaps;
-    s.doors      = doors;
-    s.lifts      = lifts;
-    s.sprites    = sprites;
-    s.lights     = lights;
-    s.speakers   = speakers;
-    s.paths      = paths;
-    s.sun        = sun;
-    s.fog        = fog;
-    s.glowmap    = glowmap;
+    s.nodes = nodes;
+    s.walls = walls;
+    s.submaps = submaps;
+    s.doors = doors;
+    s.lifts = lifts;
+    s.sprites = sprites;
+    s.lights = lights;
+    s.speakers = speakers;
+    s.paths = paths;
+    s.sun = sun;
+    s.fog = fog;
+    s.glowmap = glowmap;
     return s;
 }
 
 void Map::restoreState(const MapState & s)
 {
-    nodes      = s.nodes;
-    walls      = s.walls;
-    submaps    = s.submaps;
-    doors      = s.doors;
-    lifts      = s.lifts;
-    sprites    = s.sprites;
-    lights     = s.lights;
-    speakers   = s.speakers;
-    paths      = s.paths;
-    sun        = s.sun;
-    fog        = s.fog;
-    glowmap    = s.glowmap;
+    nodes = s.nodes;
+    walls = s.walls;
+    submaps = s.submaps;
+    doors = s.doors;
+    lifts = s.lifts;
+    sprites = s.sprites;
+    lights = s.lights;
+    speakers = s.speakers;
+    paths = s.paths;
+    sun = s.sun;
+    fog = s.fog;
+    glowmap = s.glowmap;
 }
 
 /*****************************************************************************/

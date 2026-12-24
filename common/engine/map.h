@@ -40,15 +40,16 @@ typedef enum : uint16_t {
     \brief Snapshot of the persistent map data, used for the undo history
 */
 struct MapState {
-    QList<Node>       nodes;
-    QList<Wall>       walls;
-    QList<Submap>     submaps;
-    QList<Door>       doors;
-    QList<Lift>       lifts;
-    QList<Sprite>     sprites;
-    QList<Light>      lights;
-    QList<Speaker>    speakers;
-    QList<Path>       paths;
+    QList<Node> nodes;
+    QList<Wall> walls;
+    QList<Submap> submaps;
+    QList<Door> doors;
+    QList<Lift> lifts;
+    QList<Sprite> sprites;
+    QList<Light> lights;
+    QList<Speaker> speakers;
+    QList<Path> paths;
+
     Sun sun;
     Fog fog;
     Glowmap glowmap;
@@ -159,14 +160,14 @@ public:
 // Object lookups, in this map only (not its submaps)
 // By tag: all the objects with the tag, none for an unknown tag
 // By name: index of the first object with the name, -1 if none
-    QList<Node>    findNodesByTag(const char * tagName) const;
-    QList<Submap>  findSubmapsByTag(const char * tagName) const;
-    QList<Door>    findDoorsByTag(const char * tagName) const;
-    QList<Lift>    findLiftsByTag(const char * tagName) const;
-    QList<Sprite>  findSpritesByTag(const char * tagName) const;
-    QList<Light>   findLightsByTag(const char * tagName) const;
+    QList<Node> findNodesByTag(const char * tagName) const;
+    QList<Submap> findSubmapsByTag(const char * tagName) const;
+    QList<Door> findDoorsByTag(const char * tagName) const;
+    QList<Lift> findLiftsByTag(const char * tagName) const;
+    QList<Sprite> findSpritesByTag(const char * tagName) const;
+    QList<Light> findLightsByTag(const char * tagName) const;
     QList<Speaker> findSpeakersByTag(const char * tagName) const;
-    QList<Path>    findPathsByTag(const char * tagName) const;
+    QList<Path> findPathsByTag(const char * tagName) const;
 
     int findSubmapByName(const char * name) const;
     int findDoorByName(const char * name) const;

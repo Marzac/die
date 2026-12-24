@@ -18,7 +18,7 @@
 
 static constexpr int OBJECT_NAME_MAX = 31; ///< characters, without the terminator
 static constexpr int OBJECT_PATH_MAX = 127; ///< same
-static constexpr int PATH_NODES_MAX  = 24; ///< nodes per path
+static constexpr int PATH_NODES_MAX = 24; ///< nodes per path
 
 /*****************************************************************************/
 /// \brief Node flags
@@ -28,15 +28,15 @@ typedef enum : uint16_t {
 } NODE_FLAGS;
 
 /**
-    \brief Map node: a 3D position shared by the map objects
+    \brief Reference a 3D position used by map objects
 */
 typedef struct {
     QVector3D pos; ///< in map space
     uint16_t flags; ///< NODE_FLAGS
     uint16_t tag; ///< tag index, 0 for none
-    float metaA;            ///< generic per-node metadata
-    float metaB;            ///< generic per-node metadata
-    float metaC;            ///< generic per-node metadata
+    float metaA; ///< generic per-node metadata
+    float metaB; ///< generic per-node metadata
+    float metaC; ///< generic per-node metadata
     bool selected; ///< in the editor
 } Node;
 
