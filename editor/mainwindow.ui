@@ -5523,6 +5523,9 @@
    <property name="text">
     <string>Select all</string>
    </property>
+   <property name="shortcut">
+    <string>Ctrl+A</string>
+   </property>
   </action>
   <action name="actionCut">
    <property name="text">
@@ -5607,20 +5610,32 @@
    <property name="text">
     <string>Split2</string>
    </property>
+   <property name="shortcut">
+    <string>Ctrl+2</string>
+   </property>
   </action>
   <action name="actionSplit3">
    <property name="text">
     <string>Split3</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+3</string>
    </property>
   </action>
   <action name="actionMerge">
    <property name="text">
     <string>Merge</string>
    </property>
+   <property name="shortcut">
+    <string>Ctrl+J</string>
+   </property>
   </action>
   <action name="actionCollapse">
    <property name="text">
     <string>Collapse</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+K</string>
    </property>
   </action>
   <action name="actionUndo">
