@@ -164,8 +164,7 @@ void Editor::copy()
 void Editor::paste(VIEW_MODES mode, QVector2D pos)
 {
 // No pasting into a locked layer
-    for (const Node & n : copyNodes)
-        if (nodeLocked(n)) return;
+    if (layerLocked(selectedLayerID)) return;
 
     deselect();
 
@@ -202,8 +201,7 @@ void Editor::paste(VIEW_MODES mode, QVector2D pos)
         for (Node n: copyNodes) {
             n.selected = true;
             n.pos += dp;
-        // The layer may be gone since the copy
-            if (n.layerID >= editedMap->layers.count()) n.layerID = LAYER_ID_NONE;
+            n.layerID = selectedLayerID;
             editedMap->nodes.append(n);
         }
         selectedNode = editedMap->nodes.count() - 1;
@@ -1310,7 +1308,6 @@ void Editor::layerDelete(int zId)
         if (id == zId) id = LAYER_ID_NONE; else id--;
     };
     for (Node & n : editedMap->nodes) remap(n.layerID);
-    for (Node & n : copyNodes) remap(n.layerID);
     remap(selectedLayerID);
 
     editedMap->layers.removeAt(zId);
@@ -1364,12 +1361,6 @@ void Editor::layerSelect(uint16_t layerID, bool select)
         case EDIT_MODE_SPEAKERS: markItems(editedMap->speakers, selectedSpeaker); break;
         default: break;
     }
-}
-
-void Editor::layerReset()
-{
-    selectedLayerID = LAYER_ID_NONE;
-    for (Node & n : copyNodes) n.layerID = LAYER_ID_NONE;
 }
 
 /*****************************************************************************/
