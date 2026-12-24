@@ -1303,6 +1303,7 @@ bool Editor::layerAdd(int & zId)
 void Editor::layerDelete(int zId)
 {
     if (zId < 0 || zId >= editedMap->layers.count()) return;
+    if (layerLocked(zId)) return;
 
 // The next layers move down by one
     auto remap = [zId](uint16_t & id) {
