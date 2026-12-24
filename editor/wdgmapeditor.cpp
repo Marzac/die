@@ -30,7 +30,6 @@ QPen WdgMapEditor::gridScissor = QPen(QColor(255, 216, 0), 2);
 
 QPen WdgMapEditor::colorPrincipal = QColor(255, 255, 255);
 QPen WdgMapEditor::colorSelected = QColor(192, 192, 192);
-QPen WdgMapEditor::colorGreyed = QColor(32, 32, 32);
 
 QPen WdgMapEditor::colorNodeBase = QColor(192, 32, 32);
 QPen WdgMapEditor::colorWallBase = QColor(32, 32, 255);
@@ -216,7 +215,7 @@ void WdgMapEditor::drawNodes(QPainter & painter, Map & map, QVector2D & org)
         for (int i = 0; i < map.nodes.count(); i++) {
             Node & n = map.nodes[i];
 
-            if (pass == 0) {if (n.selected || i == editor.selectedNode) continue;}
+            if (pass == 0) {if (n.selected || i == editor.selectedNode || !editor.nodeVisible(n)) continue;}
             else if (pass == 1) {if (!n.selected) continue;}
             else if (i != editor.selectedNode) continue;
 
@@ -225,8 +224,7 @@ void WdgMapEditor::drawNodes(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedNode) painter.setPen(colorPrincipal);
             else if (n.selected) painter.setPen(colorSelected);
-            else if (editor.inScissor(n.pos)) painter.setPen(colorNodeBase);
-            else painter.setPen(colorGreyed);
+            else painter.setPen(colorNodeBase);
 
             painter.drawEllipse(np.toPointF(), 3.0f, 3.0f);
             painter.setPen(colorNodeBase);
@@ -243,7 +241,7 @@ void WdgMapEditor::drawWallsTop(QPainter & painter, Map & map, QVector2D & org)
         for (int i = 0; i < map.walls.count(); i++) {
             Wall & w = map.walls[i];
 
-            if (pass == 0) {if (w.selected || i == editor.selectedWall) continue;}
+            if (pass == 0) {if (w.selected || i == editor.selectedWall || !editor.wallVisible(w)) continue;}
             else if (pass == 1) {if (!w.selected) continue;}
             else if (i != editor.selectedWall) continue;
 
@@ -256,8 +254,7 @@ void WdgMapEditor::drawWallsTop(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedWall) painter.setPen(colorPrincipal);
             else if (w.selected) painter.setPen(colorSelected);
-            else if (editor.inScissor(n1.pos)) painter.setPen(colorWallBase);
-            else painter.setPen(colorGreyed);
+            else painter.setPen(colorWallBase);
 
             painter.drawLine(n1p.toPointF(), n2p.toPointF());
         }
@@ -267,9 +264,9 @@ void WdgMapEditor::drawWallsTop(QPainter & painter, Map & map, QVector2D & org)
     painter.setPen(colorWallNormals);
     for(int i = 0; i < map.walls.count(); i++) {
         Wall & w = map.walls[i];
+        if (!editor.wallVisible(w)) continue;
         Node & n1 = map.nodes[w.nodeID1];
         Node & n2 = map.nodes[w.nodeID2];
-        if (!editor.inScissor(n1.pos)) continue;
 
         QVector2D n1p = Editor::to2D(mode, n1.pos);
         QVector2D n2p = Editor::to2D(mode, n2.pos);
@@ -295,7 +292,7 @@ void WdgMapEditor::drawWallsSide(QPainter & painter, Map & map, QVector2D & org)
         for(int i = 0; i < map.walls.count(); i++) {
             Wall & w = map.walls[i];
 
-            if (pass == 0) {if (w.selected || i == editor.selectedWall) continue;}
+            if (pass == 0) {if (w.selected || i == editor.selectedWall || !editor.wallVisible(w)) continue;}
             else if (pass == 1) {if (!w.selected) continue;}
             else if (i != editor.selectedWall) continue;
 
@@ -316,14 +313,11 @@ void WdgMapEditor::drawWallsSide(QPainter & painter, Map & map, QVector2D & org)
 
             if (i == editor.selectedWall) painter.setPen(colorPrincipal);
             else if (w.selected) painter.setPen(colorSelected);
-            else if (editor.inScissor(n1.pos)) painter.setPen(colorWallBase);
-            else painter.setPen(colorGreyed);
+            else painter.setPen(colorWallBase);
 
             painter.drawPolyline(ns, 5);
             painter.setPen(Qt::NoPen);
 
-            if (!editor.inScissor(n1.pos)) continue;
-            if (!editor.inScissor(n2.pos)) continue;
             QVector2D mp = (n1p + n2p + (hp1 + hp2) * 0.5f) * 0.5f - QVector2D(2.0f, 2.0f);
 
             if (w.selected)
@@ -954,19 +948,18 @@ void WdgMapEditor::drawItems(QPainter& painter,
                              const QImage& icon,
                              std::function<int(const T&)> getNodeId)
 {
-// Pass 1: non-selected
+// Pass 1: non-selected, a selected item is always drawn
     for (int i = 0; i < items.count(); i++) {
         const T& item = items[i];
         if (item.selected || i == selectedIndex) continue;
 
         Node & n = map.nodes[getNodeId(item)];
+        if (!editor.nodeVisible(n)) continue;
         QVector2D np = Editor::to2D(mode, n.pos);
         np = org + np * editor.getZoom();
 
-        if (editor.inScissor(n.pos)) {
-            painter.setPen(pen);
-            painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
-        }else painter.setPen(colorGreyed);
+        painter.setPen(pen);
+        painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
         painter.drawRect(QRectF(np.x() - 10.0f, np.y() - 10.0f, 20.0f, 20.0f));
     }
 
@@ -979,10 +972,8 @@ void WdgMapEditor::drawItems(QPainter& painter,
         QVector2D np = Editor::to2D(mode, n.pos);
         np = org + np * editor.getZoom();
 
-        if (editor.inScissor(n.pos)) {
-            painter.setPen(colorSelected);
-            painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
-        }else painter.setPen(colorGreyed);
+        painter.setPen(colorSelected);
+        painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
         painter.drawRect(QRectF(np.x() - 10.0f, np.y() - 10.0f, 20.0f, 20.0f));
     }
 
@@ -993,10 +984,8 @@ void WdgMapEditor::drawItems(QPainter& painter,
         QVector2D np = Editor::to2D(mode, n.pos);
         np = org + np * editor.getZoom();
 
-        if (editor.inScissor(n.pos)) {
-            painter.setPen(colorPrincipal);
-            painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
-        }else painter.setPen(colorGreyed);
+        painter.setPen(colorPrincipal);
+        painter.drawImage(np.toPointF() - QPointF(8.0f, 8.0f), icon);
         painter.drawRect(QRectF(np.x() - 10.0f, np.y() - 10.0f, 20.0f, 20.0f));
     }
 }

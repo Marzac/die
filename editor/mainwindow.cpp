@@ -37,8 +37,12 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
+#include <QHeaderView>
+#include <QStyledItemDelegate>
+#include <QPainter>
 #include <QHBoxLayout>
 #include <QSettings>
+#include <QTreeWidget>
 #include <QUrl>
 #include <QDebug>
 
@@ -49,6 +53,15 @@
 static constexpr int glowmapSizes[] = {64, 128, 256, 512, 1024, 2048, 4096};
 static constexpr int glowmapAreas[] = {256, 512, 1024, 2048, 4096, 8192, 16384};
 static constexpr int glowmapCount = 7;
+
+/*****************************************************************************/
+// Columns of the layers list
+enum LAYER_COLUMNS {
+    LAYER_COLUMN_NAME = 0,
+    LAYER_COLUMN_LOCKED,
+    LAYER_COLUMN_VISIBLE,
+    LAYER_COLUMNS_COUNT,
+};
 
 /*****************************************************************************/
 // Build commit, as a link to it on GitHub when known
@@ -97,6 +110,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->comboPathsList->lineEdit(), &QLineEdit::returnPressed, this, &MainWindow::on_comboPathsList_lineEdit_returnPressed);
     connect(ui->comboTagsList->lineEdit(), &QLineEdit::returnPressed, this, &MainWindow::on_comboTagsList_lineEdit_returnPressed);
 
+    createLayersList();
     createRenderWindow();
 
     renderTimer = new QTimer(this);
@@ -271,6 +285,8 @@ void MainWindow::applyUndoState()
     editor.editedMap->restoreState(undoHistory[undoIndex]);
     editor.editedMap->computeAllWalls();
     editor.deselect();
+    if (editor.selectedLayerID >= editor.editedMap->layers.count())
+        editor.selectedLayerID = LAYER_ID_NONE;
 
     updateAllProperties();
     updateSunProperties();
@@ -366,7 +382,9 @@ void MainWindow::resolveWallPick()
     if (!wallPickAdd) editor.wallDeselectAll();
 
     uint16_t wid = renderer.clickGetWallID();
-    if (wid != Renderer::ClickNoWall) {
+    const QList<Wall> & walls = editor.editedMap->walls;
+    bool locked = wid < walls.count() && editor.wallLocked(walls[wid]);
+    if (wid != Renderer::ClickNoWall && !locked) {
     // Switch mode first: the switch deselects everything
         if (editor.editMode != EDIT_MODE_WALLS) setEditMode(EDIT_MODE_WALLS);
         editor.selectedNode = EDIT_UNSELECTED;
@@ -380,6 +398,7 @@ void MainWindow::timerRender_tick()
     walker.update();
     editor.editedMap->update(dt);
     editor.env.pass();
+    editor.updateHidden();
     editor.editedMap->pass(editor.viewPoint.pos);
 
     QElapsedTimer renderClock;
@@ -490,7 +509,7 @@ void MainWindow::setEditMode(EDIT_MODES mode)
     updateAllProperties();
 }
 
-void MainWindow::updateAllProperties()
+void MainWindow::updateObjectProperties()
 {
     updateNodeProperties();
     updateWallProperties();
@@ -501,6 +520,18 @@ void MainWindow::updateAllProperties()
     updateLightProperties();
     updateSpeakerProperties();
     updatePathProperties();
+}
+
+void MainWindow::updateAllProperties()
+{
+    updateObjectProperties();
+    updateLayerProperties();
+}
+
+void MainWindow::updateSelection()
+{
+    editor.filterSelection();
+    updateObjectProperties();
 }
 
 void MainWindow::updateViewMode()
@@ -553,6 +584,7 @@ void MainWindow::updateNodeProperties()
         setSpinValueSilently(ui->spinNodeMetaB, 0.0);
         setSpinValueSilently(ui->spinNodeMetaC, 0.0);
         ui->comboNodeTag->setCurrentIndex(0);
+        ui->comboNodeLayer->setCurrentIndex(ui->comboNodeLayer->count() - 1);
         return;
     }
 
@@ -565,6 +597,7 @@ void MainWindow::updateNodeProperties()
     setSpinValueSilently(ui->spinNodeMetaB, n.metaB);
     setSpinValueSilently(ui->spinNodeMetaC, n.metaC);
     ui->comboNodeTag->setCurrentIndex(n.tag);
+    ui->comboNodeLayer->setCurrentIndex(qMin<int>(n.layerID, ui->comboNodeLayer->count() - 1));
 }
 
 void MainWindow::on_listNodes_itemSelectionChanged()
@@ -575,13 +608,14 @@ void MainWindow::on_listNodes_itemSelectionChanged()
     for (int row = 0; row < ui->listNodes->count(); row++) {
         if (!ui->listNodes->item(row)->isSelected()) continue;
         if (row >= editor.editedMap->nodes.count()) continue;
+        if (!editor.nodeSelectable(editor.editedMap->nodes[row])) continue;
         editor.editedMap->nodes[row].selected = true;
         editor.selectedNode = row;
     }
 
     int current = ui->listNodes->currentRow();
     if (current >= 0 && current < editor.editedMap->nodes.count() &&
-        ui->listNodes->item(current)->isSelected())
+        editor.editedMap->nodes[current].selected)
         editor.selectedNode = current;
 
     updateNodeProperties();
@@ -1034,6 +1068,25 @@ void MainWindow::on_comboNodeTag_currentIndexChanged(int index)
     if (editor.selectedNode < 0) return;
     scheduleUndoPush();
     editor.editedMap->nodes[editor.selectedNode].tag = index;
+}
+
+// Also sent when picking the same layer again, for the other selected nodes
+void MainWindow::on_comboNodeLayer_activated(int index)
+{
+    if (editor.selectedNode < 0) return;
+    uint16_t layerID = index < editor.editedMap->layers.count() ? index : LAYER_ID_NONE;
+    if (editor.layerLocked(layerID)) {
+    // Refused, restore the shown layer
+        updateNodeProperties();
+        return;
+    }
+    scheduleUndoPush();
+    for (int i = 0; i < editor.editedMap->nodes.count(); i++) {
+        Node & n = editor.editedMap->nodes[i];
+        if (!n.selected) continue;
+        n.layerID = layerID;
+    }
+    updateSelection();
 }
 
 /*****************************************************************************/
@@ -2177,6 +2230,7 @@ void MainWindow::on_listPathNodes_itemSelectionChanged()
         if (row >= p.nodesCount) continue;
         int nodeID = p.nodes[row];
         if (nodeID >= editor.editedMap->nodes.count()) continue;
+        if (!editor.nodeSelectable(editor.editedMap->nodes[nodeID])) continue;
         editor.editedMap->nodes[nodeID].selected = true;
         editor.selectedNode = nodeID;
     }
@@ -2185,7 +2239,7 @@ void MainWindow::on_listPathNodes_itemSelectionChanged()
     if (current >= 0 && current < p.nodesCount &&
         ui->listPathNodes->item(current)->isSelected()) {
         int nodeID = p.nodes[current];
-        if (nodeID < editor.editedMap->nodes.count())
+        if (nodeID < editor.editedMap->nodes.count() && editor.editedMap->nodes[nodeID].selected)
             editor.selectedNode = nodeID;
     }
 
@@ -2366,6 +2420,166 @@ void MainWindow::on_pushTagsClear_clicked()
 }
 
 /*****************************************************************************/
+// Icons and tooltips of a layer
+static void setLayerIcons(QTreeWidgetItem * item, uint16_t flags)
+{
+    bool visible = flags & LAYER_FLAG_VISIBLE;
+    bool locked = flags & LAYER_FLAG_LOCKED;
+    item->setIcon(LAYER_COLUMN_VISIBLE, QIcon(visible ? ":/Icons/layers-open.png" : ":/Icons/layers-close.png"));
+    item->setIcon(LAYER_COLUMN_LOCKED, QIcon(locked ? ":/Icons/layers-lock.png" : ":/Icons/layers-unlock.png"));
+    item->setToolTip(LAYER_COLUMN_VISIBLE, visible ? "Visible, click to hide" : "Hidden, click to show");
+    item->setToolTip(LAYER_COLUMN_LOCKED, locked ? "Locked, click to unlock" : "Unlocked, click to lock");
+}
+
+// Draws the layer icons unscaled, one image pixel per screen pixel
+class LayerIconDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index) const override
+    {
+    // Cell background only
+        QStyleOptionViewItem opt = option;
+        initStyleOption(&opt, index);
+        QPixmap image = opt.icon.pixmap(QSize(16, 16), 1.0);
+        opt.icon = QIcon();
+        opt.features &= ~QStyleOptionViewItem::HasDecoration;
+        opt.widget->style()->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+
+    // Centered icon, aligned to the screen pixels
+        qreal ratio = painter->device()->devicePixelRatio();
+        image.setDevicePixelRatio(ratio);
+        QTransform toScreen = painter->deviceTransform();
+        QPointF corner = QRectF(option.rect).center() - QPointF(image.width(), image.height()) / (2 * ratio);
+        corner = toScreen.inverted().map(QPointF(toScreen.map(corner).toPoint()));
+        painter->drawPixmap(corner, image);
+    }
+};
+
+void MainWindow::createLayersList()
+{
+    ui->treeLayers->setColumnCount(LAYER_COLUMNS_COUNT);
+
+// Stretched name, fixed icon columns
+    QHeaderView * header = ui->treeLayers->header();
+    header->setMinimumSectionSize(20);
+    header->setStretchLastSection(false);
+    header->setSectionResizeMode(LAYER_COLUMN_NAME, QHeaderView::Stretch);
+    header->setSectionResizeMode(LAYER_COLUMN_LOCKED, QHeaderView::Fixed);
+    header->setSectionResizeMode(LAYER_COLUMN_VISIBLE, QHeaderView::Fixed);
+    header->resizeSection(LAYER_COLUMN_LOCKED, 20);
+    header->resizeSection(LAYER_COLUMN_VISIBLE, 20);
+
+    LayerIconDelegate * delegate = new LayerIconDelegate(ui->treeLayers);
+    ui->treeLayers->setItemDelegateForColumn(LAYER_COLUMN_LOCKED, delegate);
+    ui->treeLayers->setItemDelegateForColumn(LAYER_COLUMN_VISIBLE, delegate);
+}
+
+void MainWindow::updateLayerProperties()
+{
+    ui->treeLayers->blockSignals(true);
+    ui->treeLayers->clear();
+    for (const Layer & z : editor.editedMap->layers) {
+        QTreeWidgetItem * item = new QTreeWidgetItem(ui->treeLayers);
+        item->setFlags(item->flags() | Qt::ItemIsEditable);
+        item->setText(LAYER_COLUMN_NAME, QString::fromUtf8(z.name));
+        setLayerIcons(item, z.flags);
+    }
+    if (editor.selectedLayerID < editor.editedMap->layers.count())
+        ui->treeLayers->setCurrentItem(ui->treeLayers->topLevelItem(editor.selectedLayerID));
+    ui->treeLayers->blockSignals(false);
+
+    refreshLayerCombo();
+}
+
+void MainWindow::refreshLayerCombo()
+{
+    ui->comboNodeLayer->clear();
+    for (const Layer & z : editor.editedMap->layers)
+        ui->comboNodeLayer->addItem(QString::fromUtf8(z.name));
+    ui->comboNodeLayer->addItem("None");
+
+    int last = ui->comboNodeLayer->count() - 1;
+    int layerID = editor.selectedNode >= 0 ? editor.editedMap->nodes[editor.selectedNode].layerID : LAYER_ID_NONE;
+    ui->comboNodeLayer->setCurrentIndex(qMin(layerID, last));
+}
+
+void MainWindow::on_treeLayers_itemSelectionChanged()
+{
+    const QList<QTreeWidgetItem *> items = ui->treeLayers->selectedItems();
+    editor.selectedLayerID = items.isEmpty() ? LAYER_ID_NONE : ui->treeLayers->indexOfTopLevelItem(items.first());
+}
+
+void MainWindow::on_treeLayers_itemClicked(QTreeWidgetItem * item, int column)
+{
+    int zId = ui->treeLayers->indexOfTopLevelItem(item);
+    if (zId < 0) return;
+
+    if (column == LAYER_COLUMN_NAME) return;
+    pushUndoState();
+    Layer & z = editor.editedMap->layers[zId];
+    z.flags ^= (column == LAYER_COLUMN_VISIBLE) ? LAYER_FLAG_VISIBLE : LAYER_FLAG_LOCKED;
+    pushUndoState();
+
+    ui->treeLayers->blockSignals(true);
+    setLayerIcons(item, z.flags);
+    ui->treeLayers->blockSignals(false);
+    updateSelection();
+}
+
+void MainWindow::on_treeLayers_itemDoubleClicked(QTreeWidgetItem * item, int column)
+{
+    if (column == LAYER_COLUMN_NAME)
+        ui->treeLayers->editItem(item, column);
+    else
+    // Second of two fast clicks on an icon
+        on_treeLayers_itemClicked(item, column);
+}
+
+void MainWindow::on_treeLayers_itemChanged(QTreeWidgetItem * item, int column)
+{
+    if (column != LAYER_COLUMN_NAME) return;
+    int zId = ui->treeLayers->indexOfTopLevelItem(item);
+    if (zId < 0) return;
+
+// Shorten by whole characters, not UTF-8 bytes
+    QString name = item->text(column).simplified();
+    while (name.toUtf8().size() > OBJECT_NAME_MAX) name.chop(1);
+
+    Layer & z = editor.editedMap->layers[zId];
+    if (!name.isEmpty()) {
+        qstrncpy(z.name, name.toUtf8().constData(), sizeof(z.name));
+        scheduleUndoPush();
+        refreshLayerCombo();
+    }
+
+// Show the stored name, unchanged if the new one is empty
+    ui->treeLayers->blockSignals(true);
+    item->setText(column, QString::fromUtf8(z.name));
+    ui->treeLayers->blockSignals(false);
+}
+
+void MainWindow::on_pushLayerNew_clicked()
+{
+    pushUndoState();
+    int zId;
+    if (!editor.layerAdd(zId)) return;
+    editor.selectedLayerID = zId;
+    pushUndoState();
+    updateLayerProperties();
+}
+
+void MainWindow::on_pushLayerDelete_clicked()
+{
+    if (editor.selectedLayerID == LAYER_ID_NONE) return;
+    pushUndoState();
+    editor.layerDelete(editor.selectedLayerID);
+    pushUndoState();
+    updateLayerProperties();
+}
+
+/*****************************************************************************/
 void MainWindow::closeEvent(QCloseEvent *)
 {
     if (renderWindow) {
@@ -2500,6 +2714,12 @@ void MainWindow::resizeUI()
     ui->groupEditor->setGeometry(refX + 26, 290, 141, 211);
 
     int infoY = height() - 822 + 760;
+    int layersH = infoY - 16 - 519;
+    ui->groupLayers->setGeometry(refX + 26, 510, 141, layersH);
+    ui->treeLayers->setGeometry(10, 20, 121, layersH - 60);
+    ui->pushLayerNew->setGeometry(10, layersH - 33, 57, 23);
+    ui->pushLayerDelete->setGeometry(74, layersH - 33, 57, 23);
+
     ui->labelCopyright->setGeometry(refX + 26, infoY - 16, 141, 32);
     ui->labelEmail->setGeometry(refX + 26, infoY + 16, 141, 16);
 }
@@ -2584,6 +2804,7 @@ void MainWindow::on_spinScissorMinY_valueChanged(double arg1)
         editor.scissorMaxY = editor.scissorMinY;
         ui->spinScissorMaxY->setValue(arg1);
     }
+    updateSelection();
 }
 
 void MainWindow::on_spinScissorMaxY_valueChanged(double arg1)
@@ -2593,6 +2814,7 @@ void MainWindow::on_spinScissorMaxY_valueChanged(double arg1)
         editor.scissorMinY = editor.scissorMaxY;
         ui->spinScissorMinY->setValue(arg1);
     }
+    updateSelection();
 }
 
 /*****************************************************************************/
@@ -2702,6 +2924,7 @@ void MainWindow::mapChanged(const QString & file)
 // Old selection and texture scroll no longer apply
     editor.deselect();
     editor.selectedTextureID = 0;
+    editor.layerReset();
     ui->widgetTextureSelector->setScroll(0);
 
 // Every panel, renderer included (New reloads die.ini)

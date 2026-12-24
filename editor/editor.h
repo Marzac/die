@@ -80,6 +80,7 @@ public:
     int selectedSpeaker;
     int selectedPath;
     uint16_t selectedTextureID;
+    uint16_t selectedLayerID; ///< index in the map layers, LAYER_ID_NONE for none
 
     QList<uint16_t> copyNodeIDs;
     QList<Node> copyNodes;
@@ -186,8 +187,33 @@ public:
     void pathSelectAll();
     void pathDeselectAll();
 
+    /// \brief Add a visible, unlocked layer, zId receives its index
+    bool layerAdd(int & zId);
+    /// \brief Delete a layer but keep its nodes
+    void layerDelete(int zId);
+    /// \brief Forget the current layer and those of the copied nodes
+    void layerReset();
+
     void snapCoords(QVector2D & pos);
-    bool inScissor(const QVector3D & pos) const;
+
+    /// \brief In a visible layer and within the height limits
+    bool nodeVisible(const Node & n) const;
+    /// \brief At least one node is visible
+    bool wallVisible(const Wall & w) const;
+    /// \brief False for LAYER_ID_NONE
+    bool layerLocked(uint16_t layerID) const;
+    /// \brief In a locked layer
+    bool nodeLocked(const Node & n) const;
+    /// \brief At least one node is locked
+    bool wallLocked(const Wall & w) const;
+    /// \brief Visible and not locked
+    bool nodeSelectable(const Node & n) const;
+    bool wallSelectable(const Wall & w) const;
+    /// \brief Mark the hidden nodes, before each 3D pass
+    void updateHidden();
+    /// \brief Deselect the hidden and locked objects
+    void filterSelection();
+
     float getZoom() const;
     float effectiveGridSize() const;
 
@@ -208,6 +234,13 @@ private:
 
     template <typename T>
     void deleteSelected(QList<T> & items);
+
+// Visible and unlocked objects only
+    template <typename T>
+    void selectAllItems(QList<T> & items);
+
+    template <typename T>
+    void filterItems(QList<T> & items, int & selected);
 
     template <typename T, typename Container>
     bool findInCircle(
