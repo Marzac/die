@@ -90,13 +90,22 @@ bool Map::save(const QString & filename, uint16_t flags)
 
     fprintf(file, "# == DIE MAP == \n");
     fprintf(file, "# Fred's Lab 2024-2026\n");
-    fprintf(file, "# 05.12.26 - V1.6\n");
+    fprintf(file, "# 23.12.26 - V1.7\n");
 
 // ==== NODES ====
     fprintf(file, "# == NODES ==\n");
-    fprintf(file, "# format: N x, y, z, metaA, metaB, metaC, tag, flags\n");
-    for (const Node & n : nodes)
-        fprintf(file, "N %+4.4f, %+4.4f, %+4.4f, %+4.4f, %+4.4f, %+4.4f, %.31s, %04hx\n", n.pos.x(), n.pos.y(), n.pos.z(), n.metaA, n.metaB, n.metaC, tags.nameForTag(n.tag), n.flags);
+    fprintf(file, "# format: N x, y, z, metaA, metaB, metaC, tag, flags, layerID\n");
+    for (const Node & n : nodes) {
+        fprintf(file, "N %+4.4f, %+4.4f, %+4.4f, %+4.4f, %+4.4f, %+4.4f, %.31s, %04hx", n.pos.x(), n.pos.y(), n.pos.z(), n.metaA, n.metaB, n.metaC, tags.nameForTag(n.tag), n.flags);
+        fprintf(file, ", %04hx\n", n.layerID);
+    }
+    fprintf(file, "\n");
+
+// ==== LAYERS ====
+    fprintf(file, "# == LAYERS ==\n");
+    fprintf(file, "# format: Z flags, name\n");
+    for (const Layer & z : layers)
+        fprintf(file, "Z %04hx, %.31s\n", z.flags, z.name);
     fprintf(file, "\n");
 
 // ==== WALLS ====
@@ -246,7 +255,9 @@ bool Map::load(const QString & filename)
             Node n{};
             float x, y, z;
             tagStr[0] = 0;
-            fscanf(file, "%f, %f, %f, %f, %f, %f, %31[^,], %hx\n", &x, &y, &z, &n.metaA, &n.metaB, &n.metaC, tagStr, &n.flags);
+            fscanf(file, "%f, %f, %f, %f, %f, %f, %31[^,], %hx", &x, &y, &z, &n.metaA, &n.metaB, &n.metaC, tagStr, &n.flags);
+        // V1.6 and older: no layer
+            if (fscanf(file, ", %hx", &n.layerID) != 1) n.layerID = LAYER_ID_NONE;
             n.tag = tags.findOrAddByName(tagStr);
             n.pos = QVector3D(x, y, z);
             nodes.append(n);
@@ -345,6 +356,18 @@ bool Map::load(const QString & filename)
             if (p.nodesCount > PATH_NODES_MAX) p.nodesCount = PATH_NODES_MAX;
             paths.append(p);
 
+        }else if (c == 'Z') {
+            lastC = 'Z';
+            Layer z;
+            memset(&z, 0, sizeof(Layer));
+        // The name may contain spaces
+            fscanf(file, "%hx,", &z.flags);
+            fscanf(file, "%*[ ]");
+            fscanf(file, "%31[^\r\n]", z.name);
+        // Never skipped: nodes refer to layers by index
+            if (!z.name[0]) strcpy(z.name, "Unnamed");
+            layers.append(z);
+
         }else if (c == 'Q') {
             uint16_t index = 0, nodeID = 0;
             fscanf(file, "%hu, %hu\n", &index, &nodeID);
@@ -415,6 +438,10 @@ bool Map::load(const QString & filename)
     }
 
     fclose(file);
+
+// Unknown layers
+    for (Node & n : nodes)
+        if (n.layerID >= layers.count()) n.layerID = LAYER_ID_NONE;
 
     bool result = true;
     result &= loadSubmaps();

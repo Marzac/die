@@ -46,7 +46,8 @@ inline bool operator==(const Node& a, const Node& b)
            a.tag   == b.tag   &&
            a.metaA == b.metaA &&
            a.metaB == b.metaB &&
-           a.metaC == b.metaC;
+           a.metaC == b.metaC &&
+           a.layerID == b.layerID;
 }
 
 inline bool operator==(const Wall& a, const Wall& b)
@@ -146,6 +147,11 @@ inline bool operator==(const Path& a, const Path& b)
     for (uint16_t i = 0; i < a.nodesCount; i++)
         if (a.nodes[i] != b.nodes[i]) return false;
     return true;
+}
+
+inline bool operator==(const Layer& a, const Layer& b)
+{
+    return a.flags == b.flags && strcmp(a.name, b.name) == 0;
 }
 
 #endif // MAPOBJECTS_EQ_H

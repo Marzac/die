@@ -536,6 +536,7 @@ bool Editor::nodeAdd(QVector3D pos, int & nId)
     Node n{};
     n.pos = pos;
     n.flags = NODE_FLAG_USED;
+    n.layerID = LAYER_ID_NONE;
     n.selected = true;
 
     editedMap->nodes.append(n);
