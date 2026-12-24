@@ -26,6 +26,8 @@ to use for whatever an object needs, for example pan, pitch and roll angles, or 
 
 Except for walls and paths, every other map object is created from a node, in the Nodes page.
 
+A node can also belong to a layer, to organize the work in Waller (see Layers below).
+
 ### Wall
 
 A wall is a one-sided flat surface, perpendicular to the floor. DIE does not support leaning walls. A wall is defined by its two end nodes
@@ -252,6 +254,15 @@ step then takes the ceiling texture, as the walls around it carry one ceiling su
 the dialog: the riser faces (step fall), the tread tops (step top), the sides, the floor and the ceiling. The dialog stays open, so a
 texture picked in the texture selector goes to the surface shown in the dialog. The generated nodes and walls come out selected, ready to be
 moved, rotated or retextured.
+
+### Layers
+
+Layers split a large map into named parts that can be hidden or locked while editing. A layer holds nodes: walls and objects have no layer
+of their own, they follow the nodes they stand on. A node belongs to one layer at most, and new nodes have none. Pasted nodes go to the
+current layer, the one selected in the list.
+
+- **Hidden**: the contents are not drawn, and the lights stop shining. A wall disappears once both its nodes are hidden.
+- **Locked**: the contents cannot be selected nor edited. A wall is locked as soon as one of its nodes is.
 
 ### Tags
 
