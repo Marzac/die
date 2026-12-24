@@ -258,11 +258,11 @@ moved, rotated or retextured.
 ### Layers
 
 Layers split a large map into named parts that can be hidden or locked while editing. A layer holds nodes: walls and objects have no layer
-of their own, they follow the nodes they stand on. A node belongs to one layer at most, and new nodes have none. Pasted nodes go to the
-current layer, the one selected in the list.
+of their own, they follow the nodes they stand on. A node belongs to one layer at most. New and pasted nodes go to the current layer, the
+one selected in the list.
 
 - **Hidden**: the contents are not drawn, and the lights stop shining. A wall disappears once both its nodes are hidden.
-- **Locked**: the contents cannot be selected nor edited. A wall is locked as soon as one of its nodes is.
+- **Locked**: the contents cannot be selected nor edited, and nothing can be added. A wall is locked as soon as one of its nodes is.
 
 ### Tags
 

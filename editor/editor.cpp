@@ -557,10 +557,12 @@ void Editor::nodeSelect(int nId)
 
 bool Editor::nodeAdd(QVector3D pos, int & nId)
 {
+    if (layerLocked(selectedLayerID)) return false;
+
     Node n{};
     n.pos = pos;
     n.flags = NODE_FLAG_USED;
-    n.layerID = LAYER_ID_NONE;
+    n.layerID = selectedLayerID;
     n.selected = true;
 
     editedMap->nodes.append(n);

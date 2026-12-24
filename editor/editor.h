@@ -118,6 +118,7 @@ public:
 
 // Per-object operations.
     void nodeSelect(int nId);
+    /// \brief Add a node to the current layer, false if it is locked
     bool nodeAdd(QVector3D pos, int & nId);
     void nodeDelete(int nId);
     void nodeSelectAll();
